@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Alert, Modal } from '../../components/ui'
 import { deleteProduct, getProductMedia, saveCategories, saveProduct, type ProductInput } from '../../lib/db'
-import { categoryNameError, MAX_CATEGORY_LEN, storeCategories } from '../../lib/categories'
+import { categoryNameError, matchCategory, MAX_CATEGORY_LEN, storeCategories } from '../../lib/categories'
 import { compressImage, dataUrlKB, IMAGE_LIMITS, isImageUrl, MAX_UPLOADS_PER_PRODUCT } from '../../lib/image'
 import { formatVND } from '../../lib/money'
 import type { Product } from '../../lib/types'
@@ -107,7 +107,7 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
         price: Math.round(price),
         oldPrice: Math.round(oldPrice),
         stock,
-        category: d.category.trim(),
+        category: matchCategory(d.category, cats),
         description: d.description.trim(),
         images: urls,
         thumb,

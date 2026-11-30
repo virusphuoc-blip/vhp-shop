@@ -15,6 +15,12 @@ export function visibleCategories(store: Pick<Store, 'categories'>, templateCats
   return [...base, ...[...used].filter((c) => !base.includes(c))]
 }
 
+/** Tên danh mục đã có (không phân biệt hoa/thường) thì dùng đúng tên đó, tránh tạo danh mục trùng. */
+export function matchCategory(name: string, list: string[]): string {
+  const n = name.trim()
+  return list.find((c) => c.toLowerCase() === n.toLowerCase()) ?? n
+}
+
 /** Kiểm tra tên danh mục mới/đổi tên; trả về lỗi hoặc ''. */
 export function categoryNameError(name: string, list: string[], current = ''): string {
   const n = name.trim()

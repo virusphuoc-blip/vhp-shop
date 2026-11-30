@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { slugify, validateSlug, normalizeDomain, isApexDomain } from './slug'
 import { buildVietQRPayload, crc16 } from './vietqr'
 import { mapsUrl } from './maps'
-import { categoryNameError, storeCategories, visibleCategories } from './categories'
+import { categoryNameError, matchCategory, storeCategories, visibleCategories } from './categories'
 import { computeDiscount } from './coupon'
 import { resolveHost } from './host'
 import { buildZaloOrderText, zaloLink } from './zalo'
@@ -199,6 +199,8 @@ describe('danh mục shop', () => {
   it('cửa hàng cũ chỉ hiện danh mục có sản phẩm', () =>
     expect(visibleCategories({}, tpl, [{ category: 'B' }, { category: 'Riêng' }])).toEqual(['B', 'Riêng']))
   it('danh mục tự đặt hiện cả khi chưa có sản phẩm, đúng thứ tự', () =>
+    expect(matchCategory(' GIA VỊ ', ['Gia vị', 'Bánh'])).toBe('Gia vị')
+    expect(matchCategory(' Mới ', ['Gia vị'])).toBe('Mới')
     expect(visibleCategories({ categories: ['Mới', 'B'] }, tpl, [{ category: 'B' }, { category: 'Lạ' }])).toEqual(['Mới', 'B', 'Lạ']))
   it('tên trùng/trống bị chặn', () => {
     expect(categoryNameError(' ', tpl)).toBeTruthy()
