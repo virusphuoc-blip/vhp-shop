@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Alert, Modal } from '../../components/ui'
-import { deleteProduct, getProductMedia, saveProduct, type ProductInput } from '../../lib/db'
+import { deleteProduct, getProductMedia, saveCategories, saveProduct, type ProductInput } from '../../lib/db'
+import { categoryNameError, MAX_CATEGORY_LEN, storeCategories } from '../../lib/categories'
 import { compressImage, dataUrlKB, IMAGE_LIMITS, isImageUrl, MAX_UPLOADS_PER_PRODUCT } from '../../lib/image'
 import { formatVND } from '../../lib/money'
 import type { Product } from '../../lib/types'
@@ -54,11 +55,12 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
   const { store, setStore, reloadProducts } = useDash()
   const { plan, limits } = usePlanLimits()
   const t = getTemplate(store.template)
+  const cats = storeCategories(store, t.categories)
   const [d, setD] = useState(initial)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [imgBusy, setImgBusy] = useState(false)
-  const [customCat, setCustomCat] = useState(!t.categories.includes(initial.category) && initial.category !== '')
+  const [customCat, setCustomCat] = useState(!cats.includes(initial.category) && initial.category !== '')
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
 
   const onFiles = async (files: FileList | null) => {
@@ -114,8 +116,18 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
         active: d.active,
       }
       if (!d.id && !canAddProduct(limits, store.productCount ?? 0)) throw new Error(productLimitMessage(limits?.maxProducts ?? 0))
+      const newCat = data.category && !cats.some((c) => c.toLowerCase() === data.category.toLowerCase())
+      if (newCat) {
+        const bad = categoryNameError(data.category, cats)
+        if (bad) throw new Error(bad)
+      }
       await saveProduct(store.id, d.id, data, d.uploads, store.productCount ?? 0)
-      if (!d.id) setStore({ ...store, productCount: (store.productCount ?? 0) + 1 })
+      let next = { ...store, productCount: d.id ? store.productCount : (store.productCount ?? 0) + 1 }
+      if (newCat) {
+        await saveCategories(store.id, [...cats, data.category])
+        next = { ...next, categories: [...cats, data.category] }
+      }
+      setStore(next)
       await reloadProducts()
       onClose()
     } catch (e2) {
@@ -153,12 +165,12 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
         <label className="label" htmlFor="p-cat">Danh mục</label>
         {customCat ? (
           <div className="flex gap-2">
-            <input id="p-cat" className="field" value={d.category} onChange={(e) => set('category', e.target.value)} required maxLength={40} placeholder="Tên danh mục mới" />
-            <button type="button" className="btn-ghost shrink-0" onClick={() => { setCustomCat(false); set('category', t.categories[0]) }}>Chọn sẵn</button>
+            <input id="p-cat" className="field" value={d.category} onChange={(e) => set('category', e.target.value)} required maxLength={MAX_CATEGORY_LEN} placeholder="Tên danh mục mới" />
+            <button type="button" className="btn-ghost shrink-0" onClick={() => { setCustomCat(false); set('category', cats[0] || '') }}>Chọn sẵn</button>
           </div>
         ) : (
           <select id="p-cat" className="field" value={d.category} onChange={(e) => (e.target.value === '__new' ? (setCustomCat(true), set('category', '')) : set('category', e.target.value))}>
-            {t.categories.map((c) => <option key={c} value={c}>{t.categoryIcons[c]} {c}</option>)}
+            {cats.map((c) => <option key={c} value={c}>{t.categoryIcons[c] || t.icon} {c}</option>)}
             <option value="__new">+ Danh mục khác...</option>
           </select>
         )}
@@ -239,7 +251,7 @@ export default function ProductsTab() {
   const open = async (p: Product | null) => {
     setErr('')
     if (!p && full) return setErr(productLimitMessage(limits?.maxProducts ?? 0))
-    const draft = toDraft(p, t.categories[0])
+    const draft = toDraft(p, storeCategories(store, t.categories)[0] || '')
     if (p?.uploadCount) {
       try {
         draft.uploads = await getProductMedia(store.id, p.id)

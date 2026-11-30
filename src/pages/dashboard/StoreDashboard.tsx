@@ -12,6 +12,7 @@ import { getTemplate } from '../../templates'
 import { DashContext } from './DashContext'
 import Overview from './Overview'
 import ProductsTab from './ProductsTab'
+import CategoriesTab from './CategoriesTab'
 import OrdersTab from './OrdersTab'
 import CouponsTab from './CouponsTab'
 import ReviewsTab from './ReviewsTab'
@@ -22,6 +23,7 @@ import DomainTab from './DomainTab'
 const TABS = [
   { to: '', label: 'Tổng quan', icon: '📊' },
   { to: 'san-pham', label: 'Sản phẩm', icon: '📦' },
+  { to: 'danh-muc', label: 'Danh mục', icon: '🗂️' },
   { to: 'don-hang', label: 'Đơn hàng', icon: '🧾' },
   { to: 'ma-giam-gia', label: 'Mã giảm giá', icon: '🏷️' },
   { to: 'danh-gia', label: 'Đánh giá', icon: '⭐' },
@@ -128,6 +130,7 @@ export default function StoreDashboard() {
             <Routes>
               <Route index element={<Overview />} />
               <Route path="san-pham" element={<ProductsTab />} />
+              <Route path="danh-muc" element={<CategoriesTab />} />
               <Route path="don-hang" element={<OrdersTab />} />
               <Route path="ma-giam-gia" element={<CouponsTab />} />
               <Route path="danh-gia" element={<ReviewsTab />} />

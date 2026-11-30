@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ProductGrid } from './ProductBits'
 import { useStore } from './StoreContext'
+import { visibleCategories } from '../lib/categories'
 
 const TOY_COLORS = ['#ff5c8a', '#ffb703', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#06b6d4']
 
@@ -185,10 +186,8 @@ function QuickSearchHero({ title, sub }: { title: string; sub: string }) {
 }
 
 function Categories() {
-  const { template, products, link } = useStore()
-  const cats = template.categories.filter((c) => products.some((p) => p.category === c))
-  const extra = [...new Set(products.map((p) => p.category))].filter((c) => c && !template.categories.includes(c))
-  const all = [...cats, ...extra]
+  const { store, template, products, link } = useStore()
+  const all = visibleCategories(store, template.categories, products)
   if (!all.length) return null
   const id = template.category
   if (id === 'tap-hoa') {
@@ -241,9 +240,9 @@ function SectionTitle({ children }: { children: string }) {
 }
 
 export default function Home() {
-  const { template, products, link } = useStore()
+  const { store, template, products, link } = useStore()
   const grouped = template.category === 'cafe' || template.category === 'do-an'
-  const cats = [...new Set(products.map((p) => p.category))]
+  const cats = [...visibleCategories(store, template.categories, products).filter((c) => products.some((p) => p.category === c)), ...(products.some((p) => !p.category) ? [''] : [])]
   return (
     <>
       <Hero />

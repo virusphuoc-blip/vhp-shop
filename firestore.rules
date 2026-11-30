@@ -247,7 +247,7 @@ service cloud.firestore {
       return ['ownerUid', 'ownerEmail', 'name', 'slug', 'template', 'phone', 'zalo', 'address', 'description',
         'openHours', 'shippingFee', 'freeShipFrom', 'theme', 'bank', 'customDomain', 'domainStatus', 'active',
         'productCount', 'lastProductId', 'createdAt', 'updatedAt',
-        'status', 'closedReason', 'closedAt', 'closedBy', 'mapLocation'];
+        'status', 'closedReason', 'closedAt', 'closedBy', 'mapLocation', 'categories'];
     }
 
     function statusKeys() {
@@ -283,6 +283,7 @@ service cloud.firestore {
         && str(d.get('closedReason', ''), 0, 200)
         && str(d.get('closedBy', ''), 0, 128)
         && (d.get('closedAt', null) == null || d.closedAt is timestamp)
+        && (!('categories' in d) || (d.categories is list && d.categories.size() <= 30))
         && str(d.get('mapLocation', ''), 0, 500)
         && (d.get('mapLocation', '') == ''
           || d.mapLocation.matches('^https://[^ ]+$')

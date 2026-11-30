@@ -64,6 +64,8 @@ export interface Store {
   closedBy: string
   /** Link Google Maps hoặc toạ độ "lat,lng" để hiện mã QR vị trí. */
   mapLocation: string
+  /** Danh mục do chủ shop quản lý (theo thứ tự hiển thị). Chưa có = dùng danh mục mặc định của mẫu. */
+  categories?: string[]
   /** Số sản phẩm hiện có (bộ đếm dùng cho giới hạn gói). Cửa hàng trước v1.1.0 chưa có. */
   productCount?: number
   createdAt?: number

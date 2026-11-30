@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ProductGrid } from './ProductBits'
 import { useStore } from './StoreContext'
+import { visibleCategories } from '../lib/categories'
 
 const PRICE_RANGES = [
   { id: '', label: 'Mọi mức giá', min: 0, max: Infinity },
@@ -17,7 +18,7 @@ function norm(s: string): string {
 }
 
 export default function ProductList() {
-  const { products, template } = useStore()
+  const { store, products, template } = useStore()
   const [sp, setSp] = useSearchParams()
   const q = sp.get('q') || ''
   const cat = sp.get('cat') || ''
@@ -30,7 +31,7 @@ export default function ProductList() {
     else n.delete(k)
     setSp(n, { replace: true })
   }
-  const cats = useMemo(() => [...new Set(products.map((p) => p.category).filter(Boolean))], [products])
+  const cats = useMemo(() => visibleCategories(store, template.categories, products), [store, template, products])
   const sizes = useMemo(() => {
     const all = new Set(products.flatMap((p) => p.sizes))
     return [...template.sizeOptions.filter((s) => all.has(s)), ...[...all].filter((s) => !template.sizeOptions.includes(s))]

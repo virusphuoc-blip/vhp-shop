@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { slugify, validateSlug, normalizeDomain, isApexDomain } from './slug'
 import { buildVietQRPayload, crc16 } from './vietqr'
 import { mapsUrl } from './maps'
+import { categoryNameError, storeCategories, visibleCategories } from './categories'
 import { computeDiscount } from './coupon'
 import { resolveHost } from './host'
 import { buildZaloOrderText, zaloLink } from './zalo'
@@ -183,4 +184,20 @@ describe('mapsUrl', () => {
   it('link google.com/maps', () => expect(mapsUrl('https://www.google.com/maps/place/Ben+Thanh')).toBeTruthy())
   it('link khác bị chặn', () => expect(mapsUrl('https://evil.com/maps')).toBeNull())
   it('trống', () => expect(mapsUrl('')).toBeNull())
+})
+
+describe('danh mục shop', () => {
+  const tpl = ['A', 'B', 'C']
+  it('chưa tự quản lý thì dùng danh mục mẫu', () => expect(storeCategories({}, tpl)).toEqual(tpl))
+  it('shop tự quản lý', () => expect(storeCategories({ categories: ['X'] }, tpl)).toEqual(['X']))
+  it('cửa hàng cũ chỉ hiện danh mục có sản phẩm', () =>
+    expect(visibleCategories({}, tpl, [{ category: 'B' }, { category: 'Riêng' }])).toEqual(['B', 'Riêng']))
+  it('danh mục tự đặt hiện cả khi chưa có sản phẩm, đúng thứ tự', () =>
+    expect(visibleCategories({ categories: ['Mới', 'B'] }, tpl, [{ category: 'B' }, { category: 'Lạ' }])).toEqual(['Mới', 'B', 'Lạ']))
+  it('tên trùng/trống bị chặn', () => {
+    expect(categoryNameError(' ', tpl)).toBeTruthy()
+    expect(categoryNameError('a', tpl)).toBe('Danh mục này đã có.')
+    expect(categoryNameError('A', tpl, 'A')).toBe('')
+    expect(categoryNameError('D', tpl)).toBe('')
+  })
 })

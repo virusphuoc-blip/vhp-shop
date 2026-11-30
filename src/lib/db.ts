@@ -56,6 +56,7 @@ function toStore(id: string, d: DocumentData): Store {
     closedAt: ms(d.closedAt),
     closedBy: d.closedBy || '',
     mapLocation: d.mapLocation || '',
+    categories: Array.isArray(d.categories) ? d.categories.filter((c: unknown) => typeof c === 'string') : undefined,
     productCount: typeof d.productCount === 'number' ? d.productCount : undefined,
     createdAt: ms(d.createdAt),
   }
@@ -282,6 +283,21 @@ export async function deleteProduct(storeId: string, productId: string, currentC
   batch.delete(doc(db, 'stores', storeId, 'products', productId))
   batch.delete(doc(db, 'stores', storeId, 'productMedia', productId))
   if (currentCount > 0) batch.update(doc(db, 'stores', storeId), { productCount: currentCount - 1, lastProductId: productId, updatedAt: serverTimestamp() })
+  await batch.commit()
+}
+
+// ---------------- Categories ----------------
+
+/** Lưu danh sách danh mục; đổi tên/xoá thì chuyển sản phẩm thuộc danh mục cũ sang danh mục mới cùng lúc. */
+export async function saveCategories(storeId: string, categories: string[], move?: { from: string; to: string; products: Product[] }): Promise<void> {
+  const db = getDb()
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'stores', storeId), { categories, updatedAt: serverTimestamp() })
+  if (move) {
+    for (const p of move.products.filter((x) => x.category === move.from).slice(0, 400)) {
+      batch.update(doc(db, 'stores', storeId, 'products', p.id), { category: move.to, updatedAt: serverTimestamp() })
+    }
+  }
   await batch.commit()
 }
 

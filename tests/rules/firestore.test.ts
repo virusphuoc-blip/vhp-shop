@@ -248,6 +248,18 @@ describe('đóng / mở cửa hàng', () => {
     await assertSucceeds(updateDoc(doc(alice, 'stores/sA'), { mapLocation: '' }))
     await assertFails(updateDoc(doc(alice, 'stores/sA'), { mapLocation: 'javascript:alert(1)' }))
   })
+  it('chủ shop sửa danh mục và chuyển sản phẩm trong cùng lần ghi', async () => {
+    const alice = env.authenticatedContext('alice').firestore()
+    const bob = env.authenticatedContext('bob').firestore()
+    await assertSucceeds(updateDoc(doc(alice, 'stores/sA'), { categories: ['Mới', 'Cũ'] }))
+    const b = writeBatch(alice)
+    b.update(doc(alice, 'stores/sA'), { categories: ['Đổi tên', 'Cũ'] })
+    b.update(doc(alice, 'stores/sA/products/p1'), { category: 'Đổi tên' })
+    await assertSucceeds(b.commit())
+    await assertFails(updateDoc(doc(bob, 'stores/sA'), { categories: ['Lạ'] }))
+    await assertFails(updateDoc(doc(alice, 'stores/sA'), { categories: 'không phải danh sách' }))
+    await assertFails(updateDoc(doc(alice, 'stores/sA'), { categories: Array.from({ length: 31 }, (_, i) => `c${i}`) }))
+  })
 })
 
 describe('mã giảm giá: lượt dùng', () => {
