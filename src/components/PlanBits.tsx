@@ -1,3 +1,4 @@
+import { TEMPLATES } from '../templates'
 import { Link } from 'react-router-dom'
 import { PLATFORM_ADMIN_ZALO } from '../lib/env'
 import { formatLimit, PLAN_LABEL } from '../lib/plans'
@@ -42,7 +43,7 @@ export function PlanBadge({ plan, vipExpiresAt }: { plan: Plan; vipExpiresAt?: n
 
 function templateText(n: number | undefined) {
   if (n === undefined) return '—'
-  return n <= 1 ? '1 giao diện (khoá sau khi chọn)' : `${n} giao diện, đổi bất cứ lúc nào`
+  return n <= 1 ? '1 giao diện (khoá sau khi chọn)' : `Cả ${TEMPLATES.length} giao diện, đổi bất cứ lúc nào`
 }
 
 export function PlanComparison({ plans }: { plans: PlansConfig | null }) {

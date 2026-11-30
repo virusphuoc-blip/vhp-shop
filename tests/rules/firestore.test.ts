@@ -102,6 +102,7 @@ describe('cửa hàng', () => {
   })
   it('cho phép ngành Điện tử / Nội thất, chặn id mẫu lạ', async () => {
     await assertSucceeds(createStoreAs('bob', 'sDT', 'shop-dien-tu', { template: 'dien-tu' }))
+    await assertSucceeds(createStoreAs('bob', 'sHT', 'shop-hoa-tuoi', { template: 'hoa-tuoi' }))
     await assertSucceeds(createStoreAs('bob', 'sNT', 'shop-noi-that', { template: 'noi-that' }))
     await assertFails(createStoreAs('bob', 'sXX', 'shop-la', { template: 'dien-tu-cong-nghe' }))
   })

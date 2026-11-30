@@ -25,6 +25,19 @@ const CATEGORY: [string, string][] = [
   ['do-an', 'đồ ăn'],
   ['dien-tu', 'điện tử'],
   ['noi-that', 'nội thất'],
+  ['my-pham', 'mỹ phẩm'],
+  ['giay-dep', 'giày dép'],
+  ['dong-ho', 'đồng hồ & trang sức'],
+  ['tui-xach', 'túi xách & phụ kiện'],
+  ['sach', 'sách & văn phòng phẩm'],
+  ['the-thao', 'đồ thể thao'],
+  ['me-be', 'mẹ & bé'],
+  ['thu-cung', 'thú cưng'],
+  ['hoa-tuoi', 'hoa tươi'],
+  ['xe-dap', 'xe đạp'],
+  ['dien-lanh', 'điện lạnh'],
+  ['tiem-banh', 'bánh'],
+  ['trai-cay', 'trái cây & nông sản'],
 ]
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}

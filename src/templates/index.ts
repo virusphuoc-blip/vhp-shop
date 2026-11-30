@@ -1,4 +1,5 @@
 import type { CategoryId, StoredTemplateId, TemplateId } from '../lib/types'
+import { EXTRA_VARIANTS, NEW_BASES } from './extra'
 
 export interface SpecField {
   key: string
@@ -304,7 +305,7 @@ const NOI_THAT: TemplateDef = {
   productWord: 'sản phẩm',
 }
 
-const BASES: TemplateDef[] = [...ORIGINALS, DIEN_TU, NOI_THAT]
+const BASES: TemplateDef[] = [...ORIGINALS, DIEN_TU, NOI_THAT, ...NEW_BASES]
 
 type VariantDef = Pick<TemplateDef, 'id' | 'name' | 'tagline' | 'palette' | 'dark' | 'headingFont' | 'radius' | 'heroTitle' | 'heroSubtitle'> & Partial<TemplateDef>
 
@@ -586,6 +587,8 @@ const VARIANTS: TemplateDef[] = [
     heroSubtitle: 'Sofa da, đèn chùm, bàn đá – thiết kế sang trọng, tư vấn tận nơi.',
   }),
 ]
+
+VARIANTS.push(...EXTRA_VARIANTS.map(([c, d]) => variant(c, d)))
 
 export const CATEGORIES: { id: CategoryId; name: string; icon: string }[] = BASES.map((t) => ({ id: t.category, name: t.name, icon: t.icon }))
 

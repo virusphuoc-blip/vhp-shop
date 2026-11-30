@@ -1,11 +1,12 @@
 import type { Product, TemplateId } from '../lib/types'
+import { getTemplate } from './index'
 
 type Sample = Pick<Product, 'name' | 'price' | 'oldPrice' | 'stock' | 'description' | 'category'> & {
   specs?: Record<string, string>
   sizes?: string[]
 }
 
-const S: Record<TemplateId, Sample[]> = {
+const S: Partial<Record<TemplateId, Sample[]>> = {
   'xe-may': [
     { name: 'Honda Vision 2024 bản đặc biệt', price: 36500000, oldPrice: 38000000, stock: 3, category: 'Xe tay ga', description: 'Xe mới 100%, bảo hành chính hãng 3 năm. Hỗ trợ đăng ký biển số.', specs: { brand: 'Honda', cc: '110', year: '2024', odo: '0', color: 'Đỏ đen', condition: 'Mới 100%' } },
     { name: 'Yamaha Exciter 155 VVA', price: 47900000, oldPrice: 0, stock: 2, category: 'Xe côn tay', description: 'Động cơ VVA mạnh mẽ, phanh ABS, côn tay 6 số.', specs: { brand: 'Yamaha', cc: '155', year: '2024', odo: '0', color: 'Xanh GP', condition: 'Mới 100%' } },
@@ -264,8 +265,119 @@ const S: Record<TemplateId, Sample[]> = {
   ],
 }
 
+
+const EXTRA: Partial<Record<TemplateId, Sample[]>> = {
+  'my-pham': [
+    { name: 'Sữa rửa mặt Cerave cho da dầu', price: 345000, oldPrice: 390000, stock: 40, category: 'Chăm sóc da', description: 'Làm sạch dịu nhẹ, không làm khô da, có tem phụ chính hãng.', specs: { brand: 'CeraVe', volume: '236ml', skin: 'Da dầu, da hỗn hợp', origin: 'Mỹ' } },
+    { name: 'Kem chống nắng Anessa SPF50+', price: 485000, oldPrice: 0, stock: 30, category: 'Chăm sóc da', description: 'Chống nước, chống trôi, thích hợp đi biển và vận động ngoài trời.', specs: { brand: 'Anessa', volume: '60ml', skin: 'Mọi loại da', origin: 'Nhật Bản' } },
+    { name: 'Son kem lì Black Rouge A12', price: 165000, oldPrice: 199000, stock: 60, category: 'Trang điểm', description: 'Màu đỏ đất, lì mịn, bền màu 6–8 giờ.', specs: { brand: 'Black Rouge', volume: '4.5g', origin: 'Hàn Quốc' } },
+    { name: 'Dầu gội bưởi Cocoon', price: 175000, oldPrice: 0, stock: 35, category: 'Chăm sóc tóc', description: 'Chiết xuất vỏ bưởi giúp giảm rụng tóc, thuần chay.', specs: { brand: 'Cocoon', volume: '310ml', origin: 'Việt Nam' } },
+    { name: 'Nước hoa nữ Chanel Coco Mademoiselle 50ml', price: 3450000, oldPrice: 3800000, stock: 5, category: 'Nước hoa', description: 'Hương cam chanh, hoa hồng, hoắc hương – sang trọng, quyến rũ.', specs: { brand: 'Chanel', volume: '50ml', origin: 'Pháp' } },
+    { name: 'Sữa tắm dưỡng ẩm Dove', price: 129000, oldPrice: 149000, stock: 50, category: 'Cơ thể', description: '1/4 kem dưỡng ẩm, da mềm mịn sau khi tắm.', specs: { brand: 'Dove', volume: '530ml', skin: 'Da khô', origin: 'Thái Lan' } },
+  ],
+  'giay-dep': [
+    { name: 'Giày Biti’s Hunter Street', price: 890000, oldPrice: 990000, stock: 25, category: 'Giày thể thao', description: 'Đế LiteFlex êm nhẹ, thoáng khí, đi cả ngày không mỏi.', specs: { brand: 'Biti’s', material: 'Vải dệt, đế cao su', color: 'Trắng kem' }, sizes: ['38', '39', '40', '41', '42', '43'] },
+    { name: 'Giày tây da bò Oxford', price: 1250000, oldPrice: 0, stock: 12, category: 'Giày da', description: 'Da bò thật, đế khâu chắc chắn, phù hợp đi làm và dự tiệc.', specs: { brand: 'Banuli', material: 'Da bò', color: 'Đen, Nâu' }, sizes: ['39', '40', '41', '42', '43'] },
+    { name: 'Sandal quai hậu nam', price: 320000, oldPrice: 380000, stock: 30, category: 'Sandal', description: 'Quai dù bền, đế EVA chống trơn, đi mưa thoải mái.', specs: { brand: 'Vento', material: 'Quai dù, đế EVA', color: 'Đen' }, sizes: ['39', '40', '41', '42', '43', '44'] },
+    { name: 'Dép quai ngang Adidas Adilette', price: 650000, oldPrice: 0, stock: 20, category: 'Dép', description: 'Đệm êm, quai ôm chân, dùng đi biển, đi tập.', specs: { brand: 'Adidas', material: 'Cao su tổng hợp', color: 'Xanh navy' }, sizes: ['38', '39', '40', '41', '42', '43', '44'] },
+    { name: 'Giày cao gót mũi nhọn 7cm', price: 459000, oldPrice: 520000, stock: 18, category: 'Giày nữ', description: 'Da mềm, gót vững, lót êm chống đau chân.', specs: { material: 'Da tổng hợp', color: 'Nude, Đen' }, sizes: ['35', '36', '37', '38', '39'] },
+    { name: 'Giày búp bê nữ đế bệt', price: 289000, oldPrice: 0, stock: 25, category: 'Giày nữ', description: 'Nhẹ nhàng, dễ phối đồ công sở và dạo phố.', specs: { material: 'Da lộn', color: 'Be, Hồng' }, sizes: ['35', '36', '37', '38', '39'] },
+  ],
+  'dong-ho': [
+    { name: 'Đồng hồ Citizen Eco-Drive nam', price: 5900000, oldPrice: 6500000, stock: 4, category: 'Đồng hồ nam', description: 'Năng lượng ánh sáng, không cần thay pin, chống nước 100m.', specs: { brand: 'Citizen', material: 'Thép không gỉ, kính sapphire', size: 'Mặt 42mm', warranty: '5 năm' } },
+    { name: 'Đồng hồ Casio nữ dây kim loại', price: 1290000, oldPrice: 0, stock: 10, category: 'Đồng hồ nữ', description: 'Thiết kế thanh mảnh, mặt khảm đá, chống nước 50m.', specs: { brand: 'Casio', material: 'Thép mạ vàng hồng', size: 'Mặt 28mm', warranty: '1 năm' } },
+    { name: 'Nhẫn vàng 18K đính đá CZ', price: 4200000, oldPrice: 4500000, stock: 6, category: 'Nhẫn', description: 'Vàng 18K có giấy kiểm định, nhận đổi size miễn phí.', specs: { brand: 'VHP Jewelry', material: 'Vàng 18K, đá CZ', size: 'Ni 10–16', warranty: 'Trọn đời làm sáng' } },
+    { name: 'Dây chuyền bạc 925 mặt trái tim', price: 590000, oldPrice: 690000, stock: 20, category: 'Dây chuyền', description: 'Bạc 925 không đen, mặt đính đá lấp lánh, quà tặng ý nghĩa.', specs: { material: 'Bạc 925', size: 'Dài 45cm', warranty: '12 tháng' } },
+    { name: 'Bông tai ngọc trai nước ngọt', price: 750000, oldPrice: 0, stock: 15, category: 'Bông tai', description: 'Ngọc trai tự nhiên 8mm, chốt bạc chống dị ứng.', specs: { material: 'Ngọc trai, bạc 925', size: 'Ngọc 8mm', warranty: '6 tháng' } },
+    { name: 'Đồng hồ Orient Bambino cơ', price: 4650000, oldPrice: 5200000, stock: 3, category: 'Đồng hồ nam', description: 'Máy cơ automatic, mặt kính vòm cổ điển, dây da.', specs: { brand: 'Orient', material: 'Thép, dây da bò', size: 'Mặt 40.5mm', warranty: '1 năm' } },
+  ],
+  'tui-xach': [
+    { name: 'Túi xách nữ da bò công sở', price: 1450000, oldPrice: 1690000, stock: 8, category: 'Túi xách', description: 'Da bò thật, ngăn rộng vừa laptop 13 inch, kèm dây đeo chéo.', specs: { material: 'Da bò thật', size: '32 × 24 × 12 cm', color: 'Nâu bò, Đen' } },
+    { name: 'Balo laptop chống nước 15.6"', price: 590000, oldPrice: 0, stock: 25, category: 'Balo', description: 'Vải chống thấm, cổng sạc USB, quai đệm thoáng lưng.', specs: { material: 'Polyester chống nước', size: '45 × 30 × 15 cm', color: 'Xám, Đen' } },
+    { name: 'Ví nam da bò dáng ngang', price: 390000, oldPrice: 450000, stock: 30, category: 'Ví', description: 'Nhiều ngăn thẻ, khắc tên miễn phí, hộp quà sang trọng.', specs: { material: 'Da bò sáp', size: '11 × 9 cm', color: 'Nâu, Đen' } },
+    { name: 'Kính mát phân cực nam nữ', price: 450000, oldPrice: 0, stock: 20, category: 'Kính mắt', description: 'Tròng phân cực chống chói, chống UV400, gọng kim loại.', specs: { material: 'Gọng hợp kim, tròng TAC', color: 'Đen khói' } },
+    { name: 'Thắt lưng da nam khoá tự động', price: 350000, oldPrice: 420000, stock: 25, category: 'Thắt lưng', description: 'Da bò nguyên tấm, khoá hợp kim không gỉ, cắt theo eo.', specs: { material: 'Da bò', size: 'Bản 3.5cm', color: 'Đen' } },
+    { name: 'Túi đeo chéo mini nữ', price: 320000, oldPrice: 0, stock: 18, category: 'Túi xách', description: 'Nhỏ gọn vừa điện thoại, dây xích mảnh thời trang.', specs: { material: 'Da PU cao cấp', size: '18 × 12 × 6 cm', color: 'Kem, Hồng' } },
+  ],
+  sach: [
+    { name: 'Tôi thấy hoa vàng trên cỏ xanh', price: 125000, oldPrice: 150000, stock: 40, category: 'Văn học', description: 'Tác phẩm nổi tiếng về tuổi thơ miền quê của Nguyễn Nhật Ánh.', specs: { author: 'Nguyễn Nhật Ánh', publisher: 'NXB Trẻ', pages: '378 trang' } },
+    { name: 'Đắc nhân tâm (bìa cứng)', price: 108000, oldPrice: 0, stock: 50, category: 'Kinh tế', description: 'Cuốn sách kinh điển về nghệ thuật giao tiếp và ứng xử.', specs: { author: 'Dale Carnegie', publisher: 'First News', pages: '320 trang' } },
+    { name: 'Doraemon tuyển tập 1–5', price: 125000, oldPrice: 140000, stock: 30, category: 'Thiếu nhi', description: 'Bộ truyện tranh được yêu thích qua nhiều thế hệ.', specs: { author: 'Fujiko F. Fujio', publisher: 'NXB Kim Đồng', pages: '5 tập' } },
+    { name: 'Bộ sách giáo khoa lớp 6', price: 245000, oldPrice: 0, stock: 25, category: 'Sách giáo khoa', description: 'Trọn bộ chương trình mới, kèm bao sách miễn phí.', specs: { publisher: 'NXB Giáo dục', pages: '12 cuốn' } },
+    { name: 'Hộp 10 bút bi Thiên Long', price: 45000, oldPrice: 50000, stock: 100, category: 'Văn phòng phẩm', description: 'Mực ra đều, viết êm tay, dùng cho học sinh và văn phòng.', specs: { author: 'Thiên Long', pages: 'Hộp 10 cây' } },
+    { name: 'Vở kẻ ngang 200 trang (lốc 5)', price: 65000, oldPrice: 0, stock: 80, category: 'Văn phòng phẩm', description: 'Giấy trắng chống loá, không thấm mực.', specs: { author: 'Hồng Hà', pages: '200 trang/cuốn' } },
+  ],
+  'the-thao': [
+    { name: 'Vợt cầu lông Yonex Astrox 77', price: 2890000, oldPrice: 3200000, stock: 6, category: 'Cầu lông', description: 'Thiên công, đầu nặng, đan lưới miễn phí theo yêu cầu.', specs: { brand: 'Yonex', material: 'Carbon', spec: '4U, 83g' } },
+    { name: 'Bóng đá Động Lực UHV 2.07', price: 420000, oldPrice: 0, stock: 20, category: 'Bóng đá', description: 'Bóng thi đấu tiêu chuẩn FIFA Quality, da PU bền.', specs: { brand: 'Động Lực', material: 'Da PU', spec: 'Size 5' } },
+    { name: 'Giày đá bóng sân cỏ nhân tạo', price: 690000, oldPrice: 790000, stock: 15, category: 'Bóng đá', description: 'Đế TF bám sân, upper ôm chân, khâu mũi chắc chắn.', specs: { brand: 'Mira', material: 'Da tổng hợp', spec: 'Đế TF' } },
+    { name: 'Bộ tạ tay điều chỉnh 20kg', price: 1150000, oldPrice: 0, stock: 8, category: 'Gym', description: 'Thay đổi trọng lượng nhanh, bọc cao su chống trầy sàn.', specs: { material: 'Gang bọc cao su', spec: '2 × 10kg' } },
+    { name: 'Áo chạy bộ dri-fit', price: 220000, oldPrice: 260000, stock: 40, category: 'Chạy bộ', description: 'Thấm hút mồ hôi nhanh khô, phản quang khi chạy đêm.', specs: { material: 'Polyester dri-fit', spec: 'Nhẹ 120g' }, sizes: ['S', 'M', 'L', 'XL'] },
+    { name: 'Kính bơi chống sương View', price: 350000, oldPrice: 0, stock: 25, category: 'Bơi lội', description: 'Chống tia UV, chống mờ sương, dây silicon êm.', specs: { brand: 'View', material: 'Silicon, polycarbonate', spec: 'Người lớn' } },
+  ],
+  'me-be': [
+    { name: 'Sữa Meiji số 0 nội địa Nhật 800g', price: 520000, oldPrice: 560000, stock: 30, category: 'Sữa', description: 'Hàng nội địa Nhật, date mới, cho bé 0–12 tháng.', specs: { brand: 'Meiji', age: '0–12 tháng', spec: 'Hộp 800g', origin: 'Nhật Bản' } },
+    { name: 'Bỉm quần Merries size L 44 miếng', price: 365000, oldPrice: 0, stock: 40, category: 'Bỉm tã', description: 'Mềm mại, thấm hút nhanh, chống hăm cho bé.', specs: { brand: 'Merries', age: '9–14 kg', spec: 'Bịch 44 miếng', origin: 'Nhật Bản' } },
+    { name: 'Set body sơ sinh cotton 5 bộ', price: 289000, oldPrice: 340000, stock: 25, category: 'Đồ sơ sinh', description: 'Cotton organic mềm mịn, cúc bấm tiện thay tã.', specs: { age: '0–6 tháng', spec: 'Set 5 bộ', origin: 'Việt Nam' } },
+    { name: 'Xe đẩy gấp gọn du lịch', price: 1890000, oldPrice: 2190000, stock: 6, category: 'Xe đẩy', description: 'Gấp 1 tay, nặng 6kg, ngả 3 tư thế, mang lên máy bay.', specs: { brand: 'Joie', age: '0–4 tuổi', spec: 'Nặng 6kg', origin: 'Anh' } },
+    { name: 'Máy hút sữa điện đôi', price: 1650000, oldPrice: 0, stock: 8, category: 'Cho mẹ', description: '9 cấp độ hút, êm, pin sạc dùng 3 giờ.', specs: { brand: 'Spectra', spec: 'Hút đôi, pin sạc', origin: 'Hàn Quốc' } },
+    { name: 'Bình sữa PPSU chống sặc 240ml', price: 295000, oldPrice: 330000, stock: 35, category: 'Sữa', description: 'Nhựa PPSU an toàn, núm ti siêu mềm chống đầy hơi.', specs: { brand: 'Hegen', age: '3 tháng+', spec: '240ml', origin: 'Singapore' } },
+  ],
+  'thu-cung': [
+    { name: 'Hạt Royal Canin cho mèo trưởng thành 2kg', price: 395000, oldPrice: 430000, stock: 30, category: 'Thức ăn cho mèo', description: 'Cân bằng dinh dưỡng, hỗ trợ tiêu búi lông.', specs: { brand: 'Royal Canin', pet: 'Mèo trưởng thành', weight: '2kg' } },
+    { name: 'Pate Whiskas vị cá ngừ (lốc 12)', price: 168000, oldPrice: 0, stock: 40, category: 'Thức ăn cho mèo', description: 'Gói 85g tiện lợi, mèo ăn ngon miệng.', specs: { brand: 'Whiskas', pet: 'Mèo mọi lứa tuổi', weight: '12 × 85g' } },
+    { name: 'Hạt Ganador cho chó con 1.5kg', price: 145000, oldPrice: 165000, stock: 35, category: 'Thức ăn cho chó', description: 'Vị sữa và DHA, giúp chó con phát triển trí não.', specs: { brand: 'Ganador', pet: 'Chó con', weight: '1.5kg' } },
+    { name: 'Cát đậu nành vệ sinh cho mèo 6L', price: 120000, oldPrice: 0, stock: 50, category: 'Vệ sinh', description: 'Vón cục nhanh, khử mùi, xả được bồn cầu.', specs: { pet: 'Mèo', weight: '6L (~2.5kg)' } },
+    { name: 'Vòng cổ kèm dây dắt chó', price: 95000, oldPrice: 120000, stock: 30, category: 'Phụ kiện', description: 'Dây dù chắc chắn, phản quang, chỉnh size dễ dàng.', specs: { pet: 'Chó 5–20kg' } },
+    { name: 'Cần câu mèo lông vũ', price: 35000, oldPrice: 0, stock: 60, category: 'Đồ chơi', description: 'Kích thích bản năng săn mồi, giúp mèo vận động.', specs: { pet: 'Mèo' } },
+  ],
+  'hoa-tuoi': [
+    { name: 'Bó hồng đỏ 20 bông', price: 650000, oldPrice: 750000, stock: 15, category: 'Bó hoa', description: 'Hồng Đà Lạt tươi mỗi sáng, gói giấy Hàn Quốc, kèm thiệp.', specs: { flowers: 'Hồng đỏ Đà Lạt', size: 'Cao 55 cm', color: 'Đỏ' } },
+    { name: 'Giỏ hoa hướng dương', price: 520000, oldPrice: 0, stock: 10, category: 'Giỏ hoa', description: 'Hướng dương rạng rỡ, mang năng lượng tích cực.', specs: { flowers: 'Hướng dương, cúc tana', size: 'Giỏ 40 cm', color: 'Vàng' } },
+    { name: 'Hộp hoa sinh nhật pastel', price: 790000, oldPrice: 890000, stock: 8, category: 'Hoa sinh nhật', description: 'Hồng kem, cẩm chướng, baby trắng trong hộp tròn sang trọng.', specs: { flowers: 'Hồng kem, cẩm chướng', size: 'Hộp Ø 25 cm', color: 'Hồng pastel' } },
+    { name: 'Kệ hoa khai trương 2 tầng', price: 1500000, oldPrice: 0, stock: 5, category: 'Hoa khai trương', description: 'Đồng tiền, lan, hồng – in băng rôn chúc mừng miễn phí.', specs: { flowers: 'Đồng tiền, lan vũ nữ, hồng', size: 'Cao 1.6 m', color: 'Đỏ – Vàng' } },
+    { name: 'Hoa cầm tay cô dâu', price: 950000, oldPrice: 1100000, stock: 4, category: 'Hoa cưới', description: 'Hồng trắng, cẩm tú cầu, kết ruy băng lụa.', specs: { flowers: 'Hồng trắng, cẩm tú cầu', size: 'Ø 25 cm', color: 'Trắng xanh' } },
+    { name: 'Bó tulip Hà Lan 10 cành', price: 850000, oldPrice: 0, stock: 6, category: 'Bó hoa', description: 'Tulip nhập khẩu, giữ tươi 5–7 ngày.', specs: { flowers: 'Tulip Hà Lan', size: 'Cao 45 cm', color: 'Hồng' } },
+  ],
+  'xe-dap': [
+    { name: 'Xe đạp thể thao Giant Escape 3', price: 8900000, oldPrice: 9500000, stock: 4, category: 'Xe đạp thể thao', description: 'Khung nhôm nhẹ, phanh đĩa, phù hợp đi phố và tập luyện.', specs: { brand: 'Giant', frame: 'Nhôm ALUXX', wheel: '700C', gears: '3 × 8 = 24 tốc độ' } },
+    { name: 'Xe đạp địa hình Trinx M136', price: 3650000, oldPrice: 0, stock: 6, category: 'Xe đạp địa hình', description: 'Phuộc nhún trước, phanh đĩa cơ, lốp gai bám đường.', specs: { brand: 'Trinx', frame: 'Thép cường lực', wheel: '26 inch', gears: '3 × 7 = 21 tốc độ' } },
+    { name: 'Xe đạp trẻ em 16 inch', price: 1450000, oldPrice: 1650000, stock: 10, category: 'Xe đạp trẻ em', description: 'Kèm bánh phụ, giỏ trước, phù hợp bé 4–7 tuổi.', specs: { brand: 'Stitch', frame: 'Thép', wheel: '16 inch', gears: '1 tốc độ' } },
+    { name: 'Xe đạp điện Asama 48V', price: 9800000, oldPrice: 0, stock: 3, category: 'Xe đạp điện', description: 'Đi 50km/lần sạc, có bàn đạp trợ lực, không cần bằng lái.', specs: { brand: 'Asama', frame: 'Thép sơn tĩnh điện', wheel: '20 inch', gears: 'Điện 48V' } },
+    { name: 'Mũ bảo hiểm xe đạp có đèn', price: 320000, oldPrice: 380000, stock: 25, category: 'Phụ kiện', description: 'Siêu nhẹ, thoáng khí, đèn LED cảnh báo phía sau.', specs: { brand: 'Rockbros' } },
+    { name: 'Đèn pha xe đạp sạc USB', price: 180000, oldPrice: 0, stock: 30, category: 'Phụ kiện', description: '800 lumen, chống nước, 4 chế độ sáng.', specs: { brand: 'West Biking' } },
+  ],
+  'dien-lanh': [
+    { name: 'Máy lạnh Daikin Inverter 1 HP', price: 10490000, oldPrice: 11500000, stock: 8, category: 'Máy lạnh', description: 'Làm lạnh nhanh, tiết kiệm điện, miễn phí lắp đặt nội thành.', specs: { brand: 'Daikin', capacity: '1 HP – 9.000 BTU', inverter: 'Inverter', warranty: '12 tháng, máy nén 5 năm' } },
+    { name: 'Tủ lạnh Samsung Inverter 360L', price: 11290000, oldPrice: 0, stock: 5, category: 'Tủ lạnh', description: 'Ngăn đá trên, làm lạnh vòng cung, kháng khuẩn khử mùi.', specs: { brand: 'Samsung', capacity: '360 lít', inverter: 'Digital Inverter', warranty: '24 tháng' } },
+    { name: 'Máy giặt LG cửa trước 9kg', price: 8990000, oldPrice: 9900000, stock: 6, category: 'Máy giặt', description: 'Giặt hơi nước diệt khuẩn, động cơ truyền động trực tiếp.', specs: { brand: 'LG', capacity: '9 kg', inverter: 'AI DD Inverter', warranty: '24 tháng' } },
+    { name: 'Tủ đông Sanaky 1 ngăn 280L', price: 6790000, oldPrice: 0, stock: 4, category: 'Tủ đông', description: 'Dàn đồng, làm đông nhanh, phù hợp cửa hàng và gia đình.', specs: { brand: 'Sanaky', capacity: '280 lít', inverter: 'Thường', warranty: '24 tháng' } },
+    { name: 'Máy nước nóng Ariston 20L', price: 3290000, oldPrice: 3600000, stock: 10, category: 'Máy nước nóng', description: 'Bình gián tiếp, chống giật ELCB, làm nóng nhanh.', specs: { brand: 'Ariston', capacity: '20 lít – 2500W', inverter: 'Gián tiếp', warranty: '7 năm bình' } },
+    { name: 'Máy lạnh Panasonic Inverter 1.5 HP', price: 13790000, oldPrice: 0, stock: 5, category: 'Máy lạnh', description: 'Lọc bụi mịn Nanoe-G, vận hành êm, lắp đặt tận nơi.', specs: { brand: 'Panasonic', capacity: '1.5 HP – 12.000 BTU', inverter: 'Inverter', warranty: '12 tháng, máy nén 7 năm' } },
+  ],
+  'tiem-banh': [
+    { name: 'Bánh kem dâu tây sinh nhật', price: 350000, oldPrice: 390000, stock: 10, category: 'Bánh kem', description: 'Cốt bông lan mềm, kem tươi whipping, dâu Đà Lạt.', specs: { size: 'Đế 16 cm', flavor: 'Dâu tây, vani', serves: '4–6 người' } },
+    { name: 'Bánh kem socola 2 tầng', price: 890000, oldPrice: 0, stock: 4, category: 'Bánh kem', description: 'Ganache socola Bỉ, trang trí theo yêu cầu, đặt trước 1 ngày.', specs: { size: 'Đế 20 + 14 cm', flavor: 'Socola đen', serves: '15–20 người' } },
+    { name: 'Bánh mì hoa cúc Pháp', price: 85000, oldPrice: 95000, stock: 20, category: 'Bánh mì', description: 'Bơ Pháp thơm lừng, mềm xốp, nướng mới mỗi sáng.', specs: { size: '400g', flavor: 'Bơ, hoa cam' } },
+    { name: 'Hộp 6 bánh su kem', price: 60000, oldPrice: 0, stock: 30, category: 'Bánh ngọt', description: 'Vỏ giòn, nhân kem trứng béo ngậy.', specs: { size: 'Hộp 6 cái', flavor: 'Kem trứng' } },
+    { name: 'Cookies bơ hạnh nhân 500g', price: 150000, oldPrice: 175000, stock: 25, category: 'Bánh quy', description: 'Giòn tan, ít ngọt, đóng hộp thiếc làm quà.', specs: { size: 'Hộp 500g', flavor: 'Bơ hạnh nhân' } },
+    { name: 'Bánh trung thu thập cẩm (hộp 4)', price: 420000, oldPrice: 0, stock: 15, category: 'Bánh truyền thống', description: 'Nhân thập cẩm lạp xưởng, trứng muối, hộp quà sang trọng.', specs: { size: 'Hộp 4 × 150g', flavor: 'Thập cẩm, đậu xanh' } },
+  ],
+  'trai-cay': [
+    { name: 'Xoài cát Hoà Lộc', price: 85000, oldPrice: 95000, stock: 50, category: 'Trái cây Việt', description: 'Xoài loại 1, ngọt thơm, chín cây tại vườn Tiền Giang.', specs: { origin: 'Tiền Giang', unit: '1 kg', season: 'Tháng 3–7' } },
+    { name: 'Nho xanh Mỹ không hạt', price: 189000, oldPrice: 0, stock: 25, category: 'Trái cây nhập khẩu', description: 'Giòn ngọt, có giấy kiểm dịch nhập khẩu.', specs: { origin: 'Mỹ', unit: '1 kg', season: 'Quanh năm' } },
+    { name: 'Rau cải bó xôi Đà Lạt', price: 45000, oldPrice: 0, stock: 40, category: 'Rau củ', description: 'Rau sạch VietGAP, cắt mỗi sáng, giao trong ngày.', specs: { origin: 'Đà Lạt', unit: '500 g', season: 'Dùng trong 3 ngày' } },
+    { name: 'Bơ sáp Đắk Lắk', price: 65000, oldPrice: 75000, stock: 30, category: 'Trái cây Việt', description: 'Bơ sáp dẻo béo, chọn trái chín vừa ăn.', specs: { origin: 'Đắk Lắk', unit: '1 kg', season: 'Tháng 5–9' } },
+    { name: 'Hộp quà trái cây cao cấp', price: 890000, oldPrice: 0, stock: 8, category: 'Đặc sản', description: 'Táo, lê, nho, cherry nhập khẩu xếp hộp, kèm thiệp.', specs: { origin: 'Nhập khẩu', unit: 'Hộp 3 kg', season: 'Đặt trước 1 ngày' } },
+    { name: 'Hạt điều rang muối Bình Phước', price: 260000, oldPrice: 290000, stock: 35, category: 'Hạt & khô', description: 'Hạt loại A, rang củi, còn vỏ lụa.', specs: { origin: 'Bình Phước', unit: 'Hũ 500 g', season: 'Hạn dùng 6 tháng' } },
+  ],
+}
+
+/** Mẫu bổ sung chưa có sản phẩm riêng dùng sản phẩm mẫu của ngành hàng. */
 export function sampleProducts(template: TemplateId): Omit<Product, 'id'>[] {
-  return S[template].map((s) => ({
+  const own = S[template] ?? EXTRA[template]
+  const list = own ?? EXTRA[getTemplate(template).category] ?? S[getTemplate(template).category] ?? []
+  return list.map((s) => ({
     name: s.name,
     price: s.price,
     oldPrice: s.oldPrice,

@@ -1,7 +1,8 @@
 /** Giá trị firestore.rules cho phép ở trường `template` của cửa hàng. */
 export type StoredTemplateId = 'xe-may' | 'do-choi' | 'quan-ao' | 'cafe' | 'tap-hoa' | 'do-an' | 'dien-tu' | 'noi-that'
+  | 'my-pham' | 'giay-dep' | 'dong-ho' | 'tui-xach' | 'sach' | 'the-thao' | 'me-be' | 'thu-cung' | 'hoa-tuoi' | 'xe-dap' | 'dien-lanh' | 'tiem-banh' | 'trai-cay'
 
-/** Ngành hàng (mỗi ngành có 4 mẫu). */
+/** Ngành hàng (mỗi ngành có 4–6 mẫu). */
 export type CategoryId = StoredTemplateId
 
 export type TemplateId =
@@ -14,6 +15,20 @@ export type TemplateId =
   | 'do-an-quan-nhau' | 'do-an-healthy' | 'do-an-com-nha'
   | 'dien-tu-cong-nghe' | 'dien-tu-gia-dung' | 'dien-tu-cao-cap'
   | 'noi-that-bac-au' | 'noi-that-go' | 'noi-that-sang-trong'
+  | 'xe-may-dien' | 'xe-may-cu' | 'do-choi-sieu-anh-hung' | 'do-choi-giao-duc'
+  | 'quan-ao-cong-so' | 'quan-ao-vintage' | 'cafe-tra-sua' | 'cafe-rang-xay'
+  | 'tap-hoa-dac-san' | 'tap-hoa-nhat-han' | 'do-an-an-vat' | 'do-an-lau-nuong'
+  | 'dien-tu-gaming' | 'dien-tu-cu' | 'noi-that-van-phong' | 'noi-that-indochine'
+  | 'my-pham-han-quoc' | 'my-pham-thien-nhien' | 'my-pham-sang-trong' | 'giay-dep-sneaker'
+  | 'giay-dep-cong-so' | 'giay-dep-tre-em' | 'dong-ho-the-thao' | 'dong-ho-bac'
+  | 'dong-ho-vang' | 'tui-xach-tre-trung' | 'tui-xach-da-that' | 'tui-xach-du-lich'
+  | 'sach-thieu-nhi' | 'sach-van-phong-pham' | 'sach-co' | 'the-thao-gym'
+  | 'the-thao-yoga' | 'the-thao-cau-long' | 'me-be-pastel' | 'me-be-nhat-ban'
+  | 'me-be-do-go' | 'thu-cung-meo' | 'thu-cung-spa' | 'thu-cung-ca-canh'
+  | 'hoa-tuoi-sang-trong' | 'hoa-tuoi-dong-que' | 'hoa-tuoi-su-kien' | 'xe-dap-dua'
+  | 'xe-dap-tre-em' | 'xe-dap-co-dien' | 'dien-lanh-sua-chua' | 'dien-lanh-cao-cap'
+  | 'dien-lanh-tiet-kiem' | 'tiem-banh-phap' | 'tiem-banh-handmade' | 'tiem-banh-truyen-thong'
+  | 'trai-cay-nhap-khau' | 'trai-cay-huu-co' | 'trai-cay-dac-san'
 
 export type OrderStatus = 'new' | 'shipping' | 'done' | 'cancelled'
 export type PaymentMethod = 'cod' | 'bank' | 'zalo'

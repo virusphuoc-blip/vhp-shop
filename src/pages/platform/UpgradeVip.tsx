@@ -169,7 +169,7 @@ export default function UpgradeVip() {
           <h1 className="text-2xl font-extrabold">Nâng cấp VIP</h1>
           <PlanBadge plan={plan} vipExpiresAt={account?.vipExpiresAt} />
         </div>
-        <p className="text-sm text-slate-600">VIP dùng được cả 32 giao diện, đổi giao diện bất cứ lúc nào và không giới hạn sản phẩm. Nếu đang là VIP, thời hạn mua thêm được cộng dồn.</p>
+        <p className="text-sm text-slate-600">VIP dùng được cả 100 giao diện, đổi giao diện bất cứ lúc nào và không giới hạn sản phẩm. Nếu đang là VIP, thời hạn mua thêm được cộng dồn.</p>
         {err && <Alert>{err}</Alert>}
         {cfg === undefined || orders === null ? (
           <Spinner />

@@ -265,7 +265,8 @@ service cloud.firestore {
     function validStoreFields(d) {
       return d.keys().hasOnly(storeKeys())
         && str(d.name, 1, 80)
-        && d.template in ['xe-may', 'do-choi', 'quan-ao', 'cafe', 'tap-hoa', 'do-an', 'dien-tu', 'noi-that']
+        && d.template in ['xe-may', 'do-choi', 'quan-ao', 'cafe', 'tap-hoa', 'do-an', 'dien-tu', 'noi-that',
+          'my-pham', 'giay-dep', 'dong-ho', 'tui-xach', 'sach', 'the-thao', 'me-be', 'thu-cung', 'hoa-tuoi', 'xe-dap', 'dien-lanh', 'tiem-banh', 'trai-cay']
         && str(d.phone, 0, 20)
         && str(d.zalo, 0, 20)
         && str(d.address, 0, 300)

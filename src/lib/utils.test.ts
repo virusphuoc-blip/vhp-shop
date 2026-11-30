@@ -93,10 +93,13 @@ describe('zalo', () => {
 describe('templates', async () => {
   const { TEMPLATES, CATEGORIES, resolveTemplateId, storedTemplateId } = await import('../templates')
   const { sampleProducts } = await import('../templates/samples')
-  it('has 8 categories × 4 templates with 6 samples each', () => {
-    expect(CATEGORIES).toHaveLength(8)
-    expect(TEMPLATES).toHaveLength(32)
-    for (const c of CATEGORIES) expect(TEMPLATES.filter((t) => t.category === c.id)).toHaveLength(4)
+  const OLD = ['xe-may', 'do-choi', 'quan-ao', 'cafe', 'tap-hoa', 'do-an', 'dien-tu', 'noi-that']
+  const NEW = ['my-pham', 'giay-dep', 'dong-ho', 'tui-xach', 'sach', 'the-thao', 'me-be', 'thu-cung', 'hoa-tuoi', 'xe-dap', 'dien-lanh', 'tiem-banh', 'trai-cay']
+  it('has 100 templates: 8 old categories × 6 + 13 new × 4, 6 samples each', () => {
+    expect(CATEGORIES.map((c) => c.id)).toEqual([...OLD, ...NEW])
+    expect(TEMPLATES).toHaveLength(100)
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(100)
+    for (const c of CATEGORIES) expect(TEMPLATES.filter((t) => t.category === c.id)).toHaveLength(OLD.includes(c.id) ? 6 : 4)
     for (const t of TEMPLATES) {
       const samples = sampleProducts(t.id)
       expect(samples).toHaveLength(6)
@@ -108,7 +111,7 @@ describe('templates', async () => {
     }
   })
   it('stores only rule-allowed template ids and resolves the variant back', () => {
-    const allowed = ['xe-may', 'do-choi', 'quan-ao', 'cafe', 'tap-hoa', 'do-an', 'dien-tu', 'noi-that']
+    const allowed = [...OLD, ...NEW]
     for (const t of TEMPLATES) {
       const stored = storedTemplateId(t.id)
       expect(allowed).toContain(stored)
@@ -121,6 +124,9 @@ describe('templates', async () => {
     expect(resolveTemplateId('tap-hoa', 'tap-hoa-24h')).toBe('tap-hoa-24h')
     expect(resolveTemplateId('cafe', undefined)).toBe('cafe')
     expect(resolveTemplateId('cafe', 'xe-may-the-thao')).toBe('cafe')
+    expect(storedTemplateId('hoa-tuoi-dong-que')).toBe('hoa-tuoi')
+    expect(resolveTemplateId('hoa-tuoi', 'hoa-tuoi-dong-que')).toBe('hoa-tuoi-dong-que')
+    expect(resolveTemplateId('cafe', 'cafe-tra-sua')).toBe('cafe-tra-sua')
   })
 })
 

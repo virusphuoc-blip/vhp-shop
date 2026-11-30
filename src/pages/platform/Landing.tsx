@@ -24,7 +24,7 @@ export default function Landing() {
     applySeo({
       title: 'VHP Shop – Tạo website bán hàng riêng miễn phí trong 2 phút',
       description:
-        'VHP Shop giúp bạn tự tạo website bán hàng riêng với 32 mẫu giao diện cho 8 ngành hàng: xe máy, đồ chơi, quần áo, cafe, tạp hoá, đồ ăn, điện tử, nội thất. Đặt hàng COD, chuyển khoản VietQR, Zalo.',
+        'VHP Shop giúp bạn tự tạo website bán hàng riêng với 100 mẫu giao diện cho 21 ngành hàng: xe máy, quần áo, cafe, đồ ăn, điện tử, nội thất, mỹ phẩm, giày dép, mẹ & bé, hoa tươi, tiệm bánh, trái cây… Đặt hàng COD, chuyển khoản VietQR, Zalo.',
     })
   }, [])
   const cta = user ? '/tao-cua-hang' : '/dang-ky'
@@ -48,7 +48,7 @@ export default function Landing() {
               Tạo cửa hàng miễn phí
             </Link>
             <a href="#mau" className="btn border border-white/40 px-5 py-3 text-base text-white hover:bg-white/10">
-              Xem 32 mẫu giao diện
+              Xem 100 mẫu giao diện
             </a>
           </div>
         </div>
@@ -73,7 +73,7 @@ export default function Landing() {
 
       <section id="mau" className="scroll-mt-16 bg-white px-4 py-12">
         <div className="mx-auto max-w-5xl">
-          <h2 className="text-center text-2xl font-extrabold">32 mẫu giao diện cho 8 ngành hàng</h2>
+          <h2 className="text-center text-2xl font-extrabold">100 mẫu giao diện cho 21 ngành hàng</h2>
           <p className="mt-2 text-center text-slate-600">Mỗi ngành hàng có 4 mẫu với màu sắc, phông chữ và phong cách riêng.</p>
           {CATEGORIES.map((c) => (
           <div key={c.id} className="mt-8" data-testid="landing-category">

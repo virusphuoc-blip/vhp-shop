@@ -106,7 +106,7 @@ export default function CreateStore() {
 
         {step === 1 && (
           <>
-            <p className="mt-1 text-sm text-slate-600">{TEMPLATES.length} mẫu · {CATEGORIES.length} ngành hàng – mỗi ngành 4 mẫu.</p>
+            <p className="mt-1 text-sm text-slate-600">{TEMPLATES.length} mẫu · {CATEGORIES.length} ngành hàng – mỗi ngành 4–6 mẫu.</p>
             <div className="mt-2"><PlanBadge plan={plan} vipExpiresAt={account?.vipExpiresAt} /></div>
             {!canChangeTemplate(limits) && (
               <div className="mt-3" data-testid="template-lock-note">
