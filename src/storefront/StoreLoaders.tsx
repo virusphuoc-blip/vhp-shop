@@ -34,6 +34,7 @@ async function loadLive(lookup: () => Promise<StoreLookup>): Promise<Loaded | Cl
     placeOrder: (o) => db.placeOrder(store.id, o),
     addReview: (r) => db.addReview(store.id, r),
     getMedia: (pid) => db.getProductMedia(store.id, pid),
+    listProducts: () => db.listProducts(store.id),
   }
   return { store, products, reviews, api }
 }
@@ -124,6 +125,7 @@ export function DemoStore() {
       placeOrder: async () => `MAU${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
       addReview: async (r) => ({ ...r, id: `r${Math.random().toString(36).slice(2)}`, createdAt: new Date().getTime() }),
       getMedia: async () => [],
+      listProducts: async () => products,
     }
     return { store, products, reviews, api }
   }, [t])

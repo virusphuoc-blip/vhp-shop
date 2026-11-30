@@ -336,18 +336,29 @@ export class CouponError extends Error {
   name = 'CouponError'
 }
 
-/** Đặt đơn; nếu có mã giảm giá thì kiểm tra lại mã và tăng usedCount trong cùng một transaction. */
+export class PriceChangedError extends Error {
+  name = 'PriceChangedError'
+}
+
+/** Đặt đơn trong một transaction: đọc lại giá từng sản phẩm (sai giá thì không tạo đơn);
+ *  nếu có mã giảm giá thì kiểm tra lại mã và tăng usedCount trong cùng lần ghi. */
 export async function placeOrder(storeId: string, order: NewOrder): Promise<string> {
   const db = getDb()
   const id = newOrderId()
   const ref = doc(db, 'stores', storeId, 'orders', id)
   const data = { ...order, status: 'new', stockApplied: false, createdAt: serverTimestamp() }
-  if (!order.couponCode) {
-    await setDoc(ref, data)
-    return id
-  }
-  const cRef = doc(db, 'stores', storeId, 'coupons', order.couponCode)
+  const cRef = order.couponCode ? doc(db, 'stores', storeId, 'coupons', order.couponCode) : null
   await runTransaction(db, async (tx) => {
+    for (const pid of new Set(order.items.map((i) => i.productId))) {
+      const snap = await tx.get(doc(db, 'stores', storeId, 'products', pid))
+      const p = snap.exists() ? toProduct(snap.id, snap.data()) : null
+      if (!p || !p.active) throw new PriceChangedError('Có sản phẩm trong giỏ không còn bán.')
+      if (order.items.some((i) => i.productId === pid && i.price !== p.price)) throw new PriceChangedError('Giá sản phẩm vừa thay đổi.')
+    }
+    if (!cRef) {
+      tx.set(ref, data)
+      return
+    }
     const snap = await tx.get(cRef)
     const c = snap.exists() ? toCoupon(snap.data()) : null
     const r = computeDiscount(order.subtotal, c, todayISO())

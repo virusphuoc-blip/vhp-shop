@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Alert } from '../components/ui'
 import { computeDiscount, todayISO } from '../lib/coupon'
 import { formatVND } from '../lib/money'
 import type { Coupon, OrderItem, PaymentMethod } from '../lib/types'
 import { buildZaloOrderText } from '../lib/zalo'
+import { hasStalePrice } from './cartSync'
 import { useStore } from './StoreContext'
 
 export interface OrderDoneState {
@@ -14,10 +15,12 @@ export interface OrderDoneState {
   zaloText: string
 }
 
+const PRICE_CHANGED = 'Giá một số sản phẩm vừa thay đổi. Giỏ hàng và tổng tiền đã được cập nhật theo giá mới, vui lòng kiểm tra rồi bấm Đặt hàng lại.'
+
 const PHONE_RE = /^(0|\+84)[0-9]{8,10}$/
 
 export default function Checkout() {
-  const { store, template, cart, cartTotal, link, api, clearCart, products } = useStore()
+  const { store, template, cart, cartTotal, link, api, clearCart, refreshProducts } = useStore()
   const nav = useNavigate()
   const modes = template.orderModes
   const [mode, setMode] = useState(modes[0].id)
@@ -34,6 +37,9 @@ export default function Checkout() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [placed, setPlaced] = useState(false)
+  useEffect(() => {
+    refreshProducts().catch(() => {})
+  }, [refreshProducts])
 
   if (!cart.length && !placed) return <Navigate to={link('gio-hang')} replace />
 
@@ -70,8 +76,18 @@ export default function Checkout() {
     if (!PHONE_RE.test(ph)) return setErr('Số điện thoại không hợp lệ.')
     if (modeDef.needsAddress && address.trim().length < 5) return setErr('Vui lòng nhập địa chỉ nhận hàng.')
     if (modeDef.booking && !booking) return setErr(`Vui lòng chọn ${(modeDef.bookingLabel || 'thời gian đặt bàn').toLowerCase()}.`)
+    setBusy(true)
+    let fresh
+    try {
+      fresh = await refreshProducts()
+    } catch {
+      setBusy(false)
+      return setErr('Không kiểm tra được giá sản phẩm, vui lòng thử lại.')
+    }
+    setBusy(false)
+    if (hasStalePrice(cart, fresh)) return setErr(PRICE_CHANGED)
     for (const i of cart) {
-      const p = products.find((x) => x.id === i.productId)
+      const p = fresh.find((x) => x.id === i.productId && x.active)
       if (!p) return setErr(`"${i.name}" không còn bán, vui lòng xoá khỏi giỏ.`)
       if (p.stock < cart.filter((c) => c.productId === p.id).reduce((s, c) => s + c.qty, 0)) return setErr(`"${p.name}" chỉ còn ${p.stock} sản phẩm.`)
     }
@@ -99,7 +115,10 @@ export default function Checkout() {
       clearCart()
     } catch (e2) {
       const ex = e2 as { name?: string; code?: string; message?: string }
-      if (ex.name === 'CouponError') {
+      if (ex.name === 'PriceChangedError') {
+        await refreshProducts().catch(() => {})
+        setErr(PRICE_CHANGED)
+      } else if (ex.name === 'CouponError') {
         setCoupon(null)
         setCouponMsg(ex.message || '')
         setErr(`${ex.message} Tổng tiền đã được tính lại, vui lòng kiểm tra rồi đặt lại.`)
@@ -172,7 +191,10 @@ export default function Checkout() {
         <ul className="space-y-1 border-b border-sborder pb-2">
           {cart.map((i) => (
             <li key={i.key} className="flex justify-between gap-2">
-              <span className="min-w-0">{i.name}{i.size ? ` (${i.size})` : ''} ×{i.qty}</span>
+              <span className="min-w-0">
+                {i.name}{i.size ? ` (${i.size})` : ''} ×{i.qty}
+                {i.prevPrice !== undefined && <span className="block text-xs text-sa">Giá đã đổi: <s>{formatVND(i.prevPrice)}</s> → {formatVND(i.price)}</span>}
+              </span>
               <span className="shrink-0">{formatVND(i.qty * i.price)}</span>
             </li>
           ))}

@@ -1,23 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Coupon, NewOrderLike, Product, Review, Store } from './types'
 import { getTemplate, type TemplateDef } from '../templates'
+import { syncCartPrices, type CartItem } from './cartSync'
+
+export type { CartItem }
 
 export interface StoreApi {
   getCoupon(code: string): Promise<Coupon | null>
   placeOrder(order: NewOrderLike): Promise<string>
   addReview(r: Omit<Review, 'id' | 'createdAt'>): Promise<Review>
   getMedia(productId: string): Promise<string[]>
-}
-
-export interface CartItem {
-  key: string
-  productId: string
-  name: string
-  price: number
-  qty: number
-  size: string
-  note: string
-  thumb: string
+  listProducts(): Promise<Product[]>
 }
 
 interface StoreCtxValue {
@@ -30,6 +23,8 @@ interface StoreCtxValue {
   link: (path?: string) => string
   api: StoreApi
   addLocalReview: (r: Review) => void
+  /** Đọc lại sản phẩm từ máy chủ và cập nhật giá trong giỏ; trả về danh sách mới (cả sản phẩm đã ẩn). */
+  refreshProducts: () => Promise<Product[]>
   cart: CartItem[]
   addToCart: (p: Product, opts: { qty: number; size: string; note: string }) => void
   setQty: (key: string, qty: number) => void
@@ -52,9 +47,10 @@ export function StoreProvider(props: {
 }) {
   const { store, base } = props
   const storageKey = `vhp-cart-${store.id}`
+  const [allProducts, setAllProducts] = useState(props.products)
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(storageKey) || '[]') as CartItem[]
+      return syncCartPrices(JSON.parse(localStorage.getItem(storageKey) || '[]') as CartItem[], props.products)
     } catch {
       return []
     }
@@ -63,6 +59,14 @@ export function StoreProvider(props: {
   useEffect(() => {
     localStorage.setItem(storageKey, JSON.stringify(cart))
   }, [cart, storageKey])
+
+  const { api } = props
+  const refreshProducts = useCallback(async () => {
+    const list = await api.listProducts()
+    setAllProducts(list)
+    setCart((c) => syncCartPrices(c, list))
+    return list
+  }, [api])
 
   const link = useCallback((path = '') => `${base}/${path}`.replace(/\/+$/, '') || '/', [base])
 
@@ -79,13 +83,14 @@ export function StoreProvider(props: {
     () => ({
       store,
       template: getTemplate(store.template),
-      products: props.products.filter((p) => p.active),
+      products: allProducts.filter((p) => p.active),
       reviews,
       demo: props.demo,
       base,
       link,
       api: props.api,
       addLocalReview: (r) => setReviews((rs) => [r, ...rs]),
+      refreshProducts,
       cart,
       addToCart,
       setQty: (key, qty) => setCart((c) => c.map((i) => (i.key === key ? { ...i, qty: Math.max(1, Math.min(999, qty)) } : i))),
@@ -94,7 +99,7 @@ export function StoreProvider(props: {
       cartCount: cart.reduce((s, i) => s + i.qty, 0),
       cartTotal: cart.reduce((s, i) => s + i.qty * i.price, 0),
     }),
-    [store, props.products, props.demo, props.api, reviews, base, link, cart, addToCart],
+    [store, allProducts, props.demo, props.api, reviews, base, link, cart, addToCart, refreshProducts],
   )
   return <Ctx.Provider value={value}>{props.children}</Ctx.Provider>
 }

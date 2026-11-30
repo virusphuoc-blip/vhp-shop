@@ -1,9 +1,13 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { formatVND } from '../lib/money'
 import { useStore } from './StoreContext'
 
 export default function CartPage() {
-  const { cart, setQty, removeItem, cartTotal, link, products, template } = useStore()
+  const { cart, setQty, removeItem, cartTotal, link, products, template, refreshProducts } = useStore()
+  useEffect(() => {
+    refreshProducts().catch(() => {})
+  }, [refreshProducts])
   if (!cart.length)
     return (
       <div className="px-4 py-20 text-center">
@@ -26,6 +30,11 @@ export default function CartPage() {
                 {i.size && <p className="text-xs text-smuted">Size: {i.size}</p>}
                 {i.note && <p className="text-xs text-smuted">Ghi chú: {i.note}</p>}
                 {!p && <p className="text-xs text-sa">Sản phẩm không còn bán</p>}
+                {p && i.prevPrice !== undefined && (
+                  <p className="text-xs text-sa" data-testid="price-changed">
+                    Giá đã thay đổi: <s>{formatVND(i.prevPrice)}</s> → {formatVND(i.price)}
+                  </p>
+                )}
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <div className="flex items-center rounded border border-sborder">
                     <button type="button" className="px-2.5 py-1" onClick={() => (i.qty > 1 ? setQty(i.key, i.qty - 1) : removeItem(i.key))} aria-label="Giảm">−</button>
