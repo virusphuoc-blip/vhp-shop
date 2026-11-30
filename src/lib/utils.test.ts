@@ -125,6 +125,10 @@ describe('templates', async () => {
     expect(resolveTemplateId('cafe', undefined)).toBe('cafe')
     expect(resolveTemplateId('cafe', 'xe-may-the-thao')).toBe('cafe')
     expect(storedTemplateId('hoa-tuoi-dong-que')).toBe('hoa-tuoi')
+    for (const t of TEMPLATES.filter((x) => NEW.includes(x.category))) {
+      expect(t.heroCta).toBeTruthy()
+      for (const m of t.orderModes) if (m.booking) expect(m.bookingLabel).toBeTruthy()
+    }
     expect(resolveTemplateId('hoa-tuoi', 'hoa-tuoi-dong-que')).toBe('hoa-tuoi-dong-que')
     expect(resolveTemplateId('cafe', 'cafe-tra-sua')).toBe('cafe-tra-sua')
   })

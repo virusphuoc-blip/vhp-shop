@@ -157,7 +157,7 @@ function Hero() {
       <div className="absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-4 pb-6 text-white">
         <h1 className="font-heading text-4xl leading-tight font-extrabold drop-shadow sm:text-5xl">{title}</h1>
         <p className="mt-1 max-w-md text-white/90">{sub}</p>
-        <Link to={link('san-pham')} className="s-btn mt-4 rounded-full px-6 py-3 text-base">🍽️ Đặt món ngay</Link>
+        <Link to={link('san-pham')} className="s-btn mt-4 rounded-full px-6 py-3 text-base">{template.heroCta || '🍽️ Đặt món ngay'}</Link>
       </div>
     </section>
   )

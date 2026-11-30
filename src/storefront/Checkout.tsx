@@ -69,7 +69,7 @@ export default function Checkout() {
     const ph = phone.replace(/[\s.]/g, '')
     if (!PHONE_RE.test(ph)) return setErr('Số điện thoại không hợp lệ.')
     if (modeDef.needsAddress && address.trim().length < 5) return setErr('Vui lòng nhập địa chỉ nhận hàng.')
-    if (modeDef.booking && !booking) return setErr('Vui lòng chọn thời gian đặt bàn.')
+    if (modeDef.booking && !booking) return setErr(`Vui lòng chọn ${(modeDef.bookingLabel || 'thời gian đặt bàn').toLowerCase()}.`)
     for (const i of cart) {
       const p = products.find((x) => x.id === i.productId)
       if (!p) return setErr(`"${i.name}" không còn bán, vui lòng xoá khỏi giỏ.`)
@@ -139,8 +139,8 @@ export default function Checkout() {
         {modeDef.needsAddress && <textarea className="s-field" rows={2} placeholder="Địa chỉ nhận hàng" value={address} onChange={(e) => setAddress(e.target.value)} required maxLength={300} aria-label="Địa chỉ nhận hàng" />}
         {modeDef.booking && (
           <label className="block text-sm">
-            Thời gian đến quán
-            <input className="s-field mt-1" type="datetime-local" value={booking} onChange={(e) => setBooking(e.target.value)} required aria-label="Thời gian đặt bàn" />
+            {modeDef.bookingLabel || 'Thời gian đến quán'}
+            <input className="s-field mt-1" type="datetime-local" value={booking} onChange={(e) => setBooking(e.target.value)} required aria-label={modeDef.bookingLabel || 'Thời gian đặt bàn'} />
           </label>
         )}
         <textarea className="s-field" rows={2} placeholder={template.itemNote ? 'Ghi chú cho đơn (số người, yêu cầu thêm...)' : 'Ghi chú (không bắt buộc)'} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} aria-label="Ghi chú đơn hàng" />

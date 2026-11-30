@@ -15,6 +15,8 @@ export interface OrderMode {
   label: string
   needsAddress: boolean
   booking?: boolean
+  /** Nhãn ô chọn thời gian (mặc định: đến quán / đặt bàn). */
+  bookingLabel?: string
 }
 
 export interface TemplatePalette {
@@ -50,6 +52,8 @@ export interface TemplateDef {
   itemNoteLabel: string
   addLabel: string
   productWord: string
+  /** Nút ở ảnh bìa trang chủ (mẫu dùng bố cục ảnh lớn). */
+  heroCta?: string
 }
 
 const BASE_FONT = "'Be Vietnam Pro', system-ui, sans-serif"

@@ -12,7 +12,7 @@ const PICKUP = { id: 'pickup', label: 'Nhận tại cửa hàng', needsAddress: 
 /** 13 ngành hàng mới (mẫu gốc của mỗi ngành). */
 export const NEW_BASES: TemplateDef[] = [
   {
-    id: 'my-pham', category: 'my-pham', name: 'Mỹ phẩm', icon: '💄',
+    id: 'my-pham', category: 'my-pham', heroCta: '💄 Mua sắm ngay', name: 'Mỹ phẩm', icon: '💄',
     tagline: 'Hồng phấn nhẹ nhàng, ảnh sản phẩm lớn, ghi rõ loại da & dung tích',
     palette: pal('#db2777', '#f59e0b', '#fdf2f8', '#ffffff', '#3f1d2e', '#8a6577', '#f6d5e6'), dark: false,
     headingFont: f('Playfair Display', true), bodyFont: BASE_FONT, radius: '18px',
@@ -28,7 +28,7 @@ export const NEW_BASES: TemplateDef[] = [
     sizeOptions: [], orderModes: [DELIVERY, PICKUP], itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'sản phẩm',
   },
   {
-    id: 'giay-dep', category: 'giay-dep', name: 'Giày dép', icon: '👟',
+    id: 'giay-dep', category: 'giay-dep', heroCta: '👟 Chọn giày ngay', name: 'Giày dép', icon: '👟',
     tagline: 'Năng động, trắng + đen + đỏ, lọc theo size giày',
     palette: pal('#111827', '#ef4444', '#f9fafb', '#ffffff', '#111827', '#6b7280', '#e5e7eb'), dark: false,
     headingFont: f('Archivo'), bodyFont: BASE_FONT, radius: '10px',
@@ -43,7 +43,7 @@ export const NEW_BASES: TemplateDef[] = [
     sizeOptions: ['36', '37', '38', '39', '40', '41', '42', '43', '44'], orderModes: [DELIVERY, PICKUP], itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'đôi giày',
   },
   {
-    id: 'dong-ho', category: 'dong-ho', name: 'Đồng hồ & Trang sức', icon: '⌚',
+    id: 'dong-ho', category: 'dong-ho', heroCta: '⌚ Xem bộ sưu tập', name: 'Đồng hồ & Trang sức', icon: '⌚',
     tagline: 'Sang trọng, đen + vàng kim, nổi bật chất liệu & bảo hành',
     palette: pal('#d4a017', '#f5e6b8', '#0c0c0c', '#171717', '#f5f5f4', '#a8a29e', '#2a2723'), dark: true,
     headingFont: f('Cormorant Garamond', true), bodyFont: BASE_FONT, radius: '2px',
@@ -59,7 +59,7 @@ export const NEW_BASES: TemplateDef[] = [
     sizeOptions: [], orderModes: [DELIVERY, PICKUP], itemNote: true, itemNoteLabel: 'Ghi chú (size nhẫn, khắc tên...)', addLabel: 'Thêm vào giỏ', productWord: 'sản phẩm',
   },
   {
-    id: 'tui-xach', category: 'tui-xach', name: 'Túi xách & Phụ kiện', icon: '👜',
+    id: 'tui-xach', category: 'tui-xach', heroCta: '👜 Xem bộ sưu tập', name: 'Túi xách & Phụ kiện', icon: '👜',
     tagline: 'Thanh lịch, be + nâu caramel, ảnh lớn kiểu tạp chí',
     palette: pal('#9a5b2f', '#e11d48', '#faf6f1', '#ffffff', '#2b2118', '#7c6b5c', '#eadfd3'), dark: false,
     headingFont: f('Prata', true), bodyFont: BASE_FONT, radius: '6px',
@@ -74,7 +74,7 @@ export const NEW_BASES: TemplateDef[] = [
     sizeOptions: [], orderModes: [DELIVERY, PICKUP], itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'sản phẩm',
   },
   {
-    id: 'sach', category: 'sach', name: 'Sách & Văn phòng phẩm', icon: '📚',
+    id: 'sach', category: 'sach', heroCta: '📚 Chọn sách ngay', name: 'Sách & Văn phòng phẩm', icon: '📚',
     tagline: 'Giấy kem, xanh mực, chữ có chân, ghi rõ tác giả & NXB',
     palette: pal('#1e3a8a', '#ea580c', '#fbf8f1', '#ffffff', '#1f2937', '#6b7280', '#e7e0cf'), dark: false,
     headingFont: f('Merriweather', true), bodyFont: BASE_FONT, radius: '6px',
@@ -89,7 +89,7 @@ export const NEW_BASES: TemplateDef[] = [
     sizeOptions: [], orderModes: [DELIVERY, PICKUP], itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'sản phẩm',
   },
   {
-    id: 'the-thao', category: 'the-thao', name: 'Thể thao', icon: '⚽',
+    id: 'the-thao', category: 'the-thao', heroCta: '⚽ Mua sắm ngay', name: 'Thể thao', icon: '⚽',
     tagline: 'Khoẻ khoắn, xanh lá + vàng chanh, chữ nghiêng tốc độ',
     palette: pal('#16a34a', '#facc15', '#f0fdf4', '#ffffff', '#052e16', '#4b6b57', '#cfe9d7'), dark: false,
     headingFont: f('Barlow Condensed'), bodyFont: BASE_FONT, radius: '8px',
@@ -104,7 +104,7 @@ export const NEW_BASES: TemplateDef[] = [
     sizeOptions: ['S', 'M', 'L', 'XL'], orderModes: [DELIVERY, PICKUP], itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'sản phẩm',
   },
   {
-    id: 'me-be', category: 'me-be', name: 'Mẹ & Bé', icon: '🍼',
+    id: 'me-be', category: 'me-be', heroCta: '🍼 Mua sắm ngay', name: 'Mẹ & Bé', icon: '🍼',
     tagline: 'Dịu dàng, xanh mint + hồng đào, ghi rõ độ tuổi phù hợp',
     palette: pal('#0d9488', '#fb7185', '#f0fdfa', '#ffffff', '#134e4a', '#5f7f7b', '#cdeee8'), dark: false,
     headingFont: f('Nunito'), bodyFont: BASE_FONT, radius: '22px',
@@ -120,7 +120,7 @@ export const NEW_BASES: TemplateDef[] = [
     sizeOptions: [], orderModes: [DELIVERY, PICKUP], itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'sản phẩm',
   },
   {
-    id: 'thu-cung', category: 'thu-cung', name: 'Thú cưng', icon: '🐾',
+    id: 'thu-cung', category: 'thu-cung', heroCta: '🐾 Mua cho boss', name: 'Thú cưng', icon: '🐾',
     tagline: 'Vui nhộn, cam + xanh trời, bo tròn, chia theo chó/mèo',
     palette: pal('#ea580c', '#0ea5e9', '#fff7ed', '#ffffff', '#431407', '#8a6a55', '#fbdcc4'), dark: false,
     headingFont: f('Baloo 2'), bodyFont: BASE_FONT, radius: '20px',
@@ -135,7 +135,7 @@ export const NEW_BASES: TemplateDef[] = [
     sizeOptions: [], orderModes: [DELIVERY, PICKUP], itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'sản phẩm',
   },
   {
-    id: 'hoa-tuoi', category: 'hoa-tuoi', name: 'Hoa tươi', icon: '💐',
+    id: 'hoa-tuoi', category: 'hoa-tuoi', heroCta: '💐 Đặt hoa ngay', name: 'Hoa tươi', icon: '💐',
     tagline: 'Lãng mạn, hồng + xanh lá, đặt giao theo giờ, ghi lời chúc',
     palette: pal('#e11d48', '#16a34a', '#fff1f2', '#ffffff', '#4c0519', '#8b5e6a', '#fbd3dc'), dark: false,
     headingFont: f('Playfair Display', true), bodyFont: BASE_FONT, radius: '16px',
@@ -148,11 +148,11 @@ export const NEW_BASES: TemplateDef[] = [
       { key: 'color', label: 'Tông màu', placeholder: 'Hồng pastel', chip: true },
     ],
     sizeOptions: [],
-    orderModes: [{ id: 'delivery', label: 'Giao hoa theo giờ', needsAddress: true, booking: true }, { id: 'pickup', label: 'Đến tiệm lấy', needsAddress: false, booking: true }],
+    orderModes: [{ id: 'delivery', label: 'Giao hoa theo giờ', needsAddress: true, booking: true, bookingLabel: 'Thời gian giao hoa' }, { id: 'pickup', label: 'Đến tiệm lấy', needsAddress: false, booking: true, bookingLabel: 'Thời gian đến lấy hoa' }],
     itemNote: true, itemNoteLabel: 'Lời chúc trên thiệp', addLabel: 'Đặt hoa', productWord: 'mẫu hoa',
   },
   {
-    id: 'xe-dap', category: 'xe-dap', name: 'Xe đạp', icon: '🚲',
+    id: 'xe-dap', category: 'xe-dap', heroCta: '🚲 Chọn xe ngay', name: 'Xe đạp', icon: '🚲',
     tagline: 'Thể thao, xanh dương + cam, nổi bật khung, size bánh, số líp',
     palette: pal('#0369a1', '#f97316', '#f0f9ff', '#ffffff', '#0c2a43', '#58718a', '#cfe3f3'), dark: false,
     headingFont: f('Space Grotesk'), bodyFont: BASE_FONT, radius: '12px',
@@ -169,7 +169,7 @@ export const NEW_BASES: TemplateDef[] = [
     itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'xe',
   },
   {
-    id: 'dien-lanh', category: 'dien-lanh', name: 'Điện lạnh', icon: '❄️',
+    id: 'dien-lanh', category: 'dien-lanh', heroCta: '❄️ Xem sản phẩm', name: 'Điện lạnh', icon: '❄️',
     tagline: 'Mát lạnh, xanh băng + trắng, nổi bật công suất & lắp đặt',
     palette: pal('#0284c7', '#06b6d4', '#f0f9ff', '#ffffff', '#082f49', '#55758c', '#cbe6f5'), dark: false,
     headingFont: f('Lexend'), bodyFont: BASE_FONT, radius: '14px',
@@ -186,7 +186,7 @@ export const NEW_BASES: TemplateDef[] = [
     itemNote: false, itemNoteLabel: '', addLabel: 'Thêm vào giỏ', productWord: 'sản phẩm',
   },
   {
-    id: 'tiem-banh', category: 'tiem-banh', name: 'Tiệm bánh', icon: '🎂',
+    id: 'tiem-banh', category: 'tiem-banh', heroCta: '🎂 Đặt bánh ngay', name: 'Tiệm bánh', icon: '🎂',
     tagline: 'Ngọt ngào, kem + hồng dâu, đặt bánh theo ngày, ghi chữ trên bánh',
     palette: pal('#be185d', '#d97706', '#fffbf5', '#ffffff', '#3b1d12', '#8a6b5b', '#f3e1d3'), dark: false,
     headingFont: f('Quicksand'), bodyFont: BASE_FONT, radius: '24px',
@@ -199,11 +199,11 @@ export const NEW_BASES: TemplateDef[] = [
       { key: 'serves', label: 'Số người ăn', placeholder: '4–6 người' },
     ],
     sizeOptions: [],
-    orderModes: [{ id: 'delivery', label: 'Giao bánh theo giờ', needsAddress: true, booking: true }, { id: 'pickup', label: 'Đến tiệm lấy', needsAddress: false, booking: true }],
+    orderModes: [{ id: 'delivery', label: 'Giao bánh theo giờ', needsAddress: true, booking: true, bookingLabel: 'Thời gian giao bánh' }, { id: 'pickup', label: 'Đến tiệm lấy', needsAddress: false, booking: true, bookingLabel: 'Thời gian đến lấy bánh' }],
     itemNote: true, itemNoteLabel: 'Chữ viết trên bánh / ghi chú', addLabel: 'Đặt bánh', productWord: 'bánh',
   },
   {
-    id: 'trai-cay', category: 'trai-cay', name: 'Trái cây & Nông sản', icon: '🍎',
+    id: 'trai-cay', category: 'trai-cay', heroCta: '🍎 Mua ngay', name: 'Trái cây & Nông sản', icon: '🍎',
     tagline: 'Tươi xanh, xanh lá + đỏ cam, giá theo kg, ghi rõ nguồn gốc',
     palette: pal('#15803d', '#ea580c', '#f7fdf2', '#ffffff', '#14290f', '#5d7552', '#d7ecc9'), dark: false,
     headingFont: f('Nunito'), bodyFont: BASE_FONT, radius: '14px',
