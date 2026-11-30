@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { slugify, validateSlug, normalizeDomain, isApexDomain } from './slug'
 import { buildVietQRPayload, crc16 } from './vietqr'
 import { mapsUrl } from './maps'
-import { categoryNameError, storeCategories, visibleCategories } from './categories'
+import { categoryNameError, matchCategory, storeCategories, visibleCategories } from './categories'
 import { computeDiscount } from './coupon'
 import { resolveHost } from './host'
 import { buildZaloOrderText, zaloLink } from './zalo'
@@ -199,5 +199,7 @@ describe('danh mục shop', () => {
     expect(categoryNameError('a', tpl)).toBe('Danh mục này đã có.')
     expect(categoryNameError('A', tpl, 'A')).toBe('')
     expect(categoryNameError('D', tpl)).toBe('')
+    expect(matchCategory(' GIA VỊ ', ['Gia vị', 'Bánh'])).toBe('Gia vị')
+    expect(matchCategory(' Mới ', ['Gia vị'])).toBe('Mới')
   })
 })
