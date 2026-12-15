@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import QRCode from 'qrcode'
 import { mapsUrl } from '../lib/maps'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { loadHeadingFont } from '../lib/fonts'
 import { applySeo } from '../lib/seo'
 import type { Product, Review, Store } from '../lib/types'
@@ -161,16 +161,19 @@ function StoreNotFound() {
 }
 
 function Seo() {
-  const { store, template, demo } = useStore()
+  const { store, template, demo, base } = useStore()
+  const { pathname } = useLocation()
   useEffect(() => {
     loadHeadingFont(template.headingFont)
+    const stripped = base && pathname.startsWith(base) ? pathname.slice(base.length) : pathname
+    const relPath = stripped === '/' ? '' : stripped.replace(/\/+$/, '')
     applySeo({
       title: `${store.name} – ${template.name}`,
       description: store.description || `${store.name}: ${store.theme.heroSubtitle || template.heroSubtitle} Đặt hàng online, thanh toán COD, chuyển khoản VietQR hoặc qua Zalo.`,
       image: store.theme.banner,
-      canonical: demo ? undefined : canonicalStoreUrl(store),
+      canonical: demo ? undefined : canonicalStoreUrl(store, relPath),
     })
-  }, [store, template, demo])
+  }, [store, template, demo, base, pathname])
   return null
 }
 
