@@ -56,7 +56,8 @@ export function buildStoreBackupJson(store: Store, products: Product[], orders: 
 }
 
 function csvCell(v: string | number | boolean | undefined): string {
-  const s = String(v ?? '')
+  let s = String(v ?? '')
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 

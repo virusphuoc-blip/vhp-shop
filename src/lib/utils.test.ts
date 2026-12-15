@@ -354,12 +354,15 @@ describe('sao lưu dữ liệu cửa hàng', () => {
     expect(csv).toContain('180000')
   })
 
-  it('xuất CSV đơn hàng có đầy đủ thông tin khách và tổng tiền', () => {
+  it('xuất CSV đơn hàng có đầy đủ thông tin khách, tổng tiền và chặn công thức Excel', () => {
     const csv = buildOrdersCsv(orders)
     expect(csv.startsWith('\uFEFF')).toBe(true)
     expect(csv).toContain('ORD12345')
     expect(csv).toContain('Trần B')
     expect(csv).toContain('390000')
+    const injected = buildOrdersCsv([{ ...orders[0], customer: { ...orders[0].customer, name: '=HYPERLINK("http://x")', note: '+SUM(A1:A2)' } }])
+    expect(injected).toContain("'=HYPERLINK(")
+    expect(injected).toContain("'+SUM(A1:A2)")
   })
 })
 
