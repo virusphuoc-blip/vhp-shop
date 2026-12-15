@@ -217,10 +217,13 @@ export async function GET(request: Request): Promise<Response> {
         : img
           ? `${origin}/api/store-og?slug=${slug}&img=1&v=${encodeURIComponent(img.slice(-16))}`
           : `${origin}/og/${categoryId(st) || 'default'}.png`
-      const roots = (env.VITE_ROOT_DOMAINS || env.VITE_ROOT_DOMAIN || 'vhphuoc.io.vn,locninhcity.io.vn,locninhcity.ap.vn')
+      const defaultRoots = ['vhphuoc.io.vn', 'locninhcity.io.vn', 'locninhcity.ap.vn']
+      const fromMulti = (env.VITE_ROOT_DOMAINS || '')
         .split(',')
-        .map((x) => x.trim().toLowerCase())
+        .map((x) => x.trim().toLowerCase().replace(/\.$/, ''))
         .filter(Boolean)
+      const single = (env.VITE_ROOT_DOMAIN || '').trim().toLowerCase().replace(/\.$/, '')
+      const roots = fromMulti.length ? Array.from(new Set(fromMulti)) : single ? Array.from(new Set([single, ...defaultRoots])) : defaultRoots
       const prefRoot = st.subdomainRoot && roots.includes(st.subdomainRoot.toLowerCase()) ? st.subdomainRoot.toLowerCase() : roots[0] || 'vhphuoc.io.vn'
       const canonical = st.customDomain && st.domainStatus === 'done' ? `https://${st.customDomain}` : `https://${slug}.${prefRoot}`
       html = injectOg(html, {
