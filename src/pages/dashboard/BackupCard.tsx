@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Alert } from '../../components/ui'
 import { buildOrdersCsv, buildProductsCsv, buildStoreBackupJson, downloadTextFile } from '../../lib/backup'
-import { listOrders } from '../../lib/db'
+import { getProductMedia, listOrders } from '../../lib/db'
 import { useDash } from './DashContext'
 
 export default function BackupCard() {
@@ -15,10 +15,19 @@ export default function BackupCard() {
     setBusy('json')
     setMsg(null)
     try {
-      const orders = await listOrders(store.id)
-      const json = buildStoreBackupJson(store, products, orders)
+      const [orders, fullProducts] = await Promise.all([
+        listOrders(store.id),
+        Promise.all(
+          products.map(async (p) => {
+            if (!p.uploadCount) return p
+            const media = await getProductMedia(store.id, p.id)
+            return media.length ? { ...p, images: [...p.images, ...media] } : p
+          }),
+        ),
+      ])
+      const json = buildStoreBackupJson(store, fullProducts, orders)
       downloadTextFile(`${store.slug}-backup-${today()}.json`, json, 'application/json;charset=utf-8')
-      setMsg({ kind: 'success', text: `Đã tải bản sao lưu đầy đủ (${products.length} sản phẩm, ${orders.length} đơn hàng).` })
+      setMsg({ kind: 'success', text: `Đã tải bản sao lưu đầy đủ (${fullProducts.length} sản phẩm, ${orders.length} đơn hàng).` })
     } catch (e) {
       setMsg({ kind: 'error', text: (e as Error).message })
     } finally {
