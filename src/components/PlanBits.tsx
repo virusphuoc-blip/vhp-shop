@@ -1,9 +1,10 @@
-import { TEMPLATES } from '../templates'
 import { Link } from 'react-router-dom'
 import { PLATFORM_ADMIN_ZALO } from '../lib/env'
-import { formatLimit, PLAN_LABEL } from '../lib/plans'
-import type { Plan, PlansConfig } from '../lib/types'
+import { formatVND } from '../lib/money'
+import { displayVipPrices, formatLimit, PLAN_LABEL } from '../lib/plans'
+import type { PaymentConfig, Plan, PlansConfig } from '../lib/types'
 import { zaloLink } from '../lib/zalo'
+import { TEMPLATES } from '../templates'
 
 export function AdminZaloLink({ className = 'font-semibold underline' }: { className?: string }) {
   return (
@@ -41,39 +42,45 @@ export function PlanBadge({ plan, vipExpiresAt }: { plan: Plan; vipExpiresAt?: n
   )
 }
 
-function templateText(n: number | undefined) {
-  if (n === undefined) return '—'
+function templateText(n: number | undefined, fallback: string) {
+  if (n === undefined) return fallback
   return n <= 1 ? '1 giao diện (khoá sau khi chọn)' : `Cả ${TEMPLATES.length} giao diện, đổi bất cứ lúc nào`
 }
 
-export function PlanComparison({ plans }: { plans: PlansConfig | null }) {
+export function PlanComparison({ plans, payment = null }: { plans: PlansConfig | null; payment?: PaymentConfig | null }) {
+  const prices = displayVipPrices(payment)
+  const priceText = [prices.month > 0 ? `${formatVND(prices.month)}/tháng` : '', prices.year > 0 ? `${formatVND(prices.year)}/năm` : '']
+    .filter(Boolean)
+    .join(' hoặc ')
   const rows: [string, string, string][] = [
-    ['Giao diện', templateText(plans?.free.maxTemplates), templateText(plans?.vip.maxTemplates)],
-    ['Sản phẩm', formatLimit(plans?.free.maxProducts, 'sản phẩm'), formatLimit(plans?.vip.maxProducts, 'sản phẩm')],
-    ['Giá', '0đ', 'Liên hệ quản trị'],
+    ['Chi phí', '0đ (dùng thử)', priceText],
+    ['Subdomain miễn phí', 'Có (3 đuôi)', 'Có (3 đuôi) + Tên miền riêng'],
+    ['Giao diện', templateText(plans?.free.maxTemplates, '1 giao diện theo ngành'), templateText(plans?.vip.maxTemplates, `Cả ${TEMPLATES.length} giao diện, đổi mọi lúc`)],
+    ['Sản phẩm', plans ? formatLimit(plans.free.maxProducts, 'sản phẩm') : 'Không giới hạn', plans ? formatLimit(plans.vip.maxProducts, 'sản phẩm') : 'Không giới hạn'],
+    ['Sao lưu dữ liệu', 'Đám mây + xuất file', 'Đám mây liên tục + xuất JSON/CSV'],
   ]
   return (
-    <div className="overflow-hidden rounded-2xl bg-white text-slate-900 shadow-lg" data-testid="plan-comparison">
+    <div className="overflow-hidden rounded-2xl bg-white text-slate-900 shadow-lg ring-1 ring-slate-200/80" data-testid="plan-comparison">
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="bg-slate-50 text-xs uppercase">
-            <th className="px-3 py-2 font-semibold text-slate-500">So sánh gói</th>
-            <th className="px-3 py-2 font-bold">🆓 Thường</th>
-            <th className="px-3 py-2 font-bold text-amber-700">👑 VIP</th>
+            <th className="px-3 py-2.5 font-semibold text-slate-500">So sánh gói</th>
+            <th className="px-3 py-2.5 font-bold">🆓 Thường</th>
+            <th className="px-3 py-2.5 font-bold text-amber-700">👑 VIP</th>
           </tr>
         </thead>
         <tbody>
           {rows.map(([k, a, b]) => (
             <tr key={k} className="border-t border-slate-100 align-top">
               <td className="px-3 py-2 font-semibold text-slate-600">{k}</td>
-              <td className="px-3 py-2">{a}</td>
-              <td className="px-3 py-2">{b}</td>
+              <td className="px-3 py-2 text-slate-700">{a}</td>
+              <td className="px-3 py-2 font-medium text-slate-900">{b}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="border-t border-slate-100 px-3 py-2 text-xs text-slate-600">
-        Nâng VIP: liên hệ quản trị qua <AdminZaloLink className="font-semibold text-indigo-700" /> hoặc <UpgradeVipLink className="font-semibold text-indigo-700" />
+      <p className="border-t border-slate-100 bg-slate-50/70 px-3 py-2 text-xs text-slate-600">
+        Nâng VIP: <UpgradeVipLink className="font-semibold text-indigo-700 underline" /> hoặc liên hệ <AdminZaloLink className="font-semibold text-indigo-700 underline" />
       </p>
     </div>
   )

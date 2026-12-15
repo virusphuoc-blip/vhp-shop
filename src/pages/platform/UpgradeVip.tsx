@@ -7,14 +7,14 @@ import { AdminZaloLink, PlanBadge } from '../../components/PlanBits'
 import { Alert, Spinner } from '../../components/ui'
 import { bankByBin } from '../../lib/banks'
 import { cancelVipOrder, createVipOrder, submitVipProof, watchPaymentConfig, watchMyVipOrders } from '../../lib/db'
-import { compressImage, isImageUrl } from '../../lib/image'
+import { compressImage, dataUrlKB, IMAGE_LIMITS, isImageUrl } from '../../lib/image'
 import { formatVND } from '../../lib/money'
 import { effectivePlan, paymentReady, termPrice, VIP_ORDER_STATUS_LABEL, VIP_TERMS } from '../../lib/plans'
 import { applySeo } from '../../lib/seo'
 import type { PaymentConfig, VipOrder, VipTerm } from '../../lib/types'
 import { buildVietQRPayload } from '../../lib/vietqr'
 
-const PROOF_LIMIT = { maxDim: 1000, maxKB: 200 }
+const PROOF_LIMIT = IMAGE_LIMITS.vipProof
 
 function bankLabel(bin: string) {
   return bankByBin(bin)?.short || bin
@@ -33,6 +33,7 @@ function PayPanel({ order, cfg }: { order: VipOrder; cfg: PaymentConfig | null }
   const [qr, setQr] = useState('')
   const [link, setLink] = useState('')
   const [image, setImage] = useState('')
+  const [imgBusy, setImgBusy] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const stale = order.status === 'pending' && (!cfg || termPrice(cfg, order.term) !== order.amount || JSON.stringify(cfg.bank) !== JSON.stringify(order.bank))
@@ -42,10 +43,13 @@ function PayPanel({ order, cfg }: { order: VipOrder; cfg: PaymentConfig | null }
   const pick = async (f: File | undefined) => {
     if (!f) return
     setErr('')
+    setImgBusy(true)
     try {
       setImage(await compressImage(f, PROOF_LIMIT))
     } catch (e) {
       setErr((e as Error).message)
+    } finally {
+      setImgBusy(false)
     }
   }
   const submit = async () => {
@@ -102,12 +106,14 @@ function PayPanel({ order, cfg }: { order: VipOrder; cfg: PaymentConfig | null }
           <p className="text-sm font-semibold">Sau khi chuyển khoản, gửi bằng chứng để quản trị xác nhận:</p>
           <input type="url" className="field" placeholder="Dán link ảnh chụp giao dịch (https://...)" value={link} onChange={(e) => setLink(e.target.value)} aria-label="Link bằng chứng" disabled={!!image} />
           <label className="block text-sm">
-            <span className="text-slate-600">hoặc tải ảnh chụp màn hình (tối đa {PROOF_LIMIT.maxKB} KB sau khi nén)</span>
-            <input type="file" accept="image/*" className="mt-1 block w-full text-sm" onChange={(e) => pick(e.target.files?.[0])} data-testid="vip-proof-file" />
+            <span className="text-slate-600">hoặc tải ảnh chụp màn hình (hỗ trợ ảnh lớn, tự nén ≤ {PROOF_LIMIT.maxKB} KB)</span>
+            <input type="file" accept="image/*,.heic,.heif" className="mt-1 block w-full text-sm" onChange={(e) => pick(e.target.files?.[0])} data-testid="vip-proof-file" />
           </label>
+          {imgBusy && <p className="text-xs font-semibold text-indigo-700">Đang nén ảnh...</p>}
           {image && (
             <div className="flex items-center gap-2">
               <img src={image} alt="Ảnh bằng chứng" className="h-20 rounded border" />
+              <span className="text-xs text-slate-600">{dataUrlKB(image)} KB</span>
               <button type="button" className="btn-ghost px-2 py-1 text-xs" onClick={() => setImage('')}>Bỏ ảnh</button>
             </div>
           )}

@@ -21,7 +21,6 @@ import {
 import type { User } from 'firebase/auth'
 import { getDb } from './firebase'
 import { getTemplate, resolveTemplateId, storedTemplateId } from '../templates'
-import { sampleProducts } from '../templates/samples'
 import type { Coupon, DomainStatus, Order, OrderStatus, PaymentConfig, Plan, PlansConfig, PlatformSettings, Product, Review, Store, StoreTheme, TemplateId, UserAccount, VipOrder, VipOrderStatus, VipTerm } from './types'
 import { computeDiscount, todayISO } from './coupon'
 import { makeVipOrderCode, nextVipExpiry, termPrice, VIP_TERMS } from './plans'
@@ -123,12 +122,15 @@ export interface NewStoreInput {
   phone: string
   zalo: string
   address: string
+  subdomainRoot?: string
 }
 
 /** maxSamples: số sản phẩm mẫu tối đa theo giới hạn gói (undefined = không giới hạn). */
 export async function createStore(user: User, input: NewStoreInput, withSamples: boolean, maxSamples?: number): Promise<string> {
   const db = getDb()
   const storeRef = doc(collection(db, 'stores'))
+  const theme = defaultTheme(input.template)
+  if (input.subdomainRoot) theme.subdomainRoot = input.subdomainRoot
   const batch = writeBatch(db)
   batch.set(storeRef, {
     ownerUid: user.uid,
@@ -143,7 +145,7 @@ export async function createStore(user: User, input: NewStoreInput, withSamples:
     openHours: '',
     shippingFee: 0,
     freeShipFrom: 0,
-    theme: defaultTheme(input.template),
+    theme,
     bank: { bin: '', accountNo: '', accountName: '' },
     customDomain: '',
     domainStatus: 'none',
@@ -161,6 +163,7 @@ export async function createStore(user: User, input: NewStoreInput, withSamples:
   batch.set(doc(db, 'slugs', input.slug), { storeId: storeRef.id, ownerUid: user.uid })
   await batch.commit()
   if (withSamples) {
+    const { sampleProducts } = await import('../templates/samples')
     const samples = sampleProducts(input.template).slice(0, maxSamples === undefined || maxSamples === 0 ? undefined : maxSamples)
     let count = 0
     for (const p of samples) {
@@ -311,7 +314,16 @@ export function themeForTemplate(store: Store, id: TemplateId): StoreTheme {
   const oldDef = defaultTheme(store.template)
   const next = defaultTheme(id)
   const keep = <K extends keyof StoreTheme>(k: K) => (store.theme[k] && store.theme[k] !== oldDef[k] ? store.theme[k] : next[k])
-  return { ...next, logo: store.theme.logo, banner: store.theme.banner, primary: keep('primary'), accent: keep('accent'), heroTitle: keep('heroTitle'), heroSubtitle: keep('heroSubtitle') }
+  return {
+    ...next,
+    logo: store.theme.logo,
+    banner: store.theme.banner,
+    primary: keep('primary'),
+    accent: keep('accent'),
+    heroTitle: keep('heroTitle'),
+    heroSubtitle: keep('heroSubtitle'),
+    ...(store.theme.subdomainRoot ? { subdomainRoot: store.theme.subdomainRoot } : {}),
+  }
 }
 
 export async function changeStoreTemplate(store: Store, id: TemplateId): Promise<StoreTheme> {
@@ -373,6 +385,12 @@ export async function placeOrder(storeId: string, order: NewOrder): Promise<stri
 export function subscribeOrders(storeId: string, cb: (orders: Order[]) => void, onError: (e: Error) => void): () => void {
   const q = query(collection(getDb(), 'stores', storeId, 'orders'), orderBy('createdAt', 'desc'), limit(300))
   return onSnapshot(q, (snap) => cb(snap.docs.map((d) => toOrder(d.id, d.data()))), onError)
+}
+
+export async function listOrders(storeId: string): Promise<Order[]> {
+  const q = query(collection(getDb(), 'stores', storeId, 'orders'), orderBy('createdAt', 'desc'), limit(500))
+  const snap = await getDocs(q)
+  return snap.docs.map((d) => toOrder(d.id, d.data()))
 }
 
 /** Updates order status; stock is deducted when an order starts shipping and restored if it is cancelled. */

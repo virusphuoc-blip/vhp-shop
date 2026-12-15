@@ -5,6 +5,7 @@ import { updateStore } from '../../lib/db'
 import { mapsUrl } from '../../lib/maps'
 import type { Store } from '../../lib/types'
 import { useDash } from './DashContext'
+import BackupCard from './BackupCard'
 import StoreStatusCard from './StoreStatusCard'
 
 export default function SettingsTab() {
@@ -117,6 +118,7 @@ export default function SettingsTab() {
       {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
       <button className="btn-primary w-full py-3" disabled={busy}>{busy ? 'Đang lưu...' : 'Lưu cài đặt'}</button>
     </form>
+    <BackupCard />
     </div>
   )
 }

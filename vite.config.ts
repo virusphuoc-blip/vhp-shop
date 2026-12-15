@@ -9,6 +9,15 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
+  server: {
+    allowedHosts: [
+      '.vhphuoc.io.vn',
+      '.locninhcity.io.vn',
+      '.locninhcity.ap.vn',
+      'locninhcity.io.vn',
+      'locninhcity.ap.vn',
+    ],
+  },
   build: {
     chunkSizeWarningLimit: 700,
   },

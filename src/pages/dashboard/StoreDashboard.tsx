@@ -7,7 +7,7 @@ import { getStore, initProductCount, listProducts } from '../../lib/db'
 import { PlanBadge } from '../../components/PlanBits'
 import { effectivePlan } from '../../lib/plans'
 import type { Product, Store } from '../../lib/types'
-import { pathStoreLabel, pathStoreUrl } from '../../lib/urls'
+import { canonicalStoreUrl, pathStoreUrl, preferredStoreRoot, subdomainLabel } from '../../lib/urls'
 import { getTemplate } from '../../templates'
 import { DashContext } from './DashContext'
 import Overview from './Overview'
@@ -88,6 +88,8 @@ export default function StoreDashboard() {
     )
 
   const t = getTemplate(store.template)
+  const shareUrl = canonicalStoreUrl(store)
+  const shareLabel = store.customDomain && store.domainStatus === 'done' ? store.customDomain : subdomainLabel(store.slug, preferredStoreRoot(store))
   return (
     <DashContext.Provider value={{ store, setStore, products, reloadProducts }}>
       <PlatformShell wide>
@@ -96,8 +98,8 @@ export default function StoreDashboard() {
             <span className="text-3xl">{t.icon}</span>
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-xl font-extrabold" data-testid="dash-store-name">{store.name}</h1>
-              <a href={pathStoreUrl(store.slug)} target="_blank" rel="noreferrer" className="block truncate text-sm text-indigo-600 hover:underline">
-                {pathStoreLabel(store.slug)}
+              <a href={shareUrl} target="_blank" rel="noreferrer" className="block truncate font-mono text-sm text-indigo-600 hover:underline">
+                {shareLabel}
               </a>
               <div className="mt-1"><PlanBadge plan={effectivePlan(account)} vipExpiresAt={account?.vipExpiresAt} /></div>
             </div>

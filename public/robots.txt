@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shop.vhphuoc.shop/sitemap.xml
+Sitemap: https://shop.vhphuoc.io.vn/sitemap.xml

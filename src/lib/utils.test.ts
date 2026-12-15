@@ -4,9 +4,13 @@ import { buildVietQRPayload, crc16 } from './vietqr'
 import { mapsUrl } from './maps'
 import { categoryNameError, matchCategory, storeCategories, visibleCategories } from './categories'
 import { computeDiscount } from './coupon'
-import { resolveHost } from './host'
+import { isManagedRootDomain, resolveHost } from './host'
+import { allSubdomainUrls, canonicalStoreUrl, preferredStoreRoot, subdomainUrl } from './urls'
 import { buildZaloOrderText, zaloLink } from './zalo'
-import { requiredRecords } from './dns'
+import { isValidCnameTarget, requiredRecords } from './dns'
+import { buildOrdersCsv, buildProductsCsv, buildStoreBackupJson } from './backup'
+import { isHeicFile } from './image'
+import { displayVipPrices } from './plans'
 
 describe('slug', () => {
   it('bỏ dấu tiếng Việt', () => {
@@ -31,7 +35,7 @@ describe('dns records', () => {
     expect(requiredRecords('shopabc.vn').map((r) => r.type)).toEqual(['A', 'CNAME'])
   })
   it('subdomain dùng CNAME', () => {
-    expect(requiredRecords('www.shopabc.vn')).toEqual([{ type: 'CNAME', host: 'www', value: 'cname.vercel-dns.com' }])
+    expect(requiredRecords('www.shopabc.vn')).toEqual([{ type: 'CNAME', host: 'www', value: 'cname.vercel-dns-0.com' }])
     expect(requiredRecords('shop.abc.com.vn')[0].host).toBe('shop')
   })
 })
@@ -62,15 +66,74 @@ describe('coupon', () => {
 })
 
 describe('host', () => {
-  const cfg = { rootDomain: 'vhphuoc.shop', appHosts: ['shop.vhphuoc.shop'] }
-  it('platform', () => {
-    expect(resolveHost('localhost', cfg).kind).toBe('platform')
-    expect(resolveHost('shop.vhphuoc.shop', cfg).kind).toBe('platform')
-    expect(resolveHost('vhp-shop.vercel.app', cfg).kind).toBe('platform')
-    expect(resolveHost('www.vhphuoc.shop', cfg).kind).toBe('platform')
+  const legacyCfg = { rootDomain: 'vhphuoc.shop', appHosts: ['shop.vhphuoc.shop'] }
+  const multiCfg = {
+    rootDomains: ['vhphuoc.io.vn', 'locninhcity.io.vn', 'locninhcity.ap.vn'],
+    appHosts: ['shop.vhphuoc.io.vn', 'shop.vhphuoc.shop', 'muasam.vhphuoc.shop', 'www.locninhcity.io.vn', 'locninhcity.io.vn', 'www.locninhcity.ap.vn', 'locninhcity.ap.vn'],
+  }
+
+  it('platform (legacy + multi-root)', () => {
+    expect(resolveHost('localhost', legacyCfg).kind).toBe('platform')
+    expect(resolveHost('shop.vhphuoc.shop', legacyCfg).kind).toBe('platform')
+    expect(resolveHost('vhp-shop.vercel.app', legacyCfg).kind).toBe('platform')
+    expect(resolveHost('www.vhphuoc.shop', legacyCfg).kind).toBe('platform')
+
+    expect(resolveHost('shop.vhphuoc.io.vn', multiCfg).kind).toBe('platform')
+    expect(resolveHost('muasam.vhphuoc.shop', multiCfg).kind).toBe('platform')
+    expect(resolveHost('vhphuoc.io.vn', multiCfg).kind).toBe('platform')
+    expect(resolveHost('www.vhphuoc.io.vn', multiCfg).kind).toBe('platform')
+    // Apex & www của locninhcity.io.vn (game) và locninhcity.ap.vn KHÔNG bao giờ là slug cửa hàng
+    expect(resolveHost('locninhcity.io.vn', multiCfg).kind).toBe('platform')
+    expect(resolveHost('www.locninhcity.io.vn', multiCfg).kind).toBe('platform')
+    expect(resolveHost('locninhcity.ap.vn', multiCfg).kind).toBe('platform')
+    expect(resolveHost('www.locninhcity.ap.vn', multiCfg).kind).toBe('platform')
   })
-  it('subdomain', () => expect(resolveHost('tiem-xe.vhphuoc.shop', cfg)).toEqual({ kind: 'subdomain', slug: 'tiem-xe' }))
-  it('custom', () => expect(resolveHost('www.shopabc.vn', cfg)).toEqual({ kind: 'custom', domain: 'shopabc.vn' }))
+
+  it('slug dự trữ trên cả 3 root đều không hiểu là cửa hàng', () => {
+    for (const root of multiCfg.rootDomains) {
+      for (const reserved of ['www', 'shop', 'api', 'admin', 'mail', 'app', 'status', 'muasam', 'game', 'qr', 'chat', 'tele']) {
+        expect(resolveHost(`${reserved}.${root}`, multiCfg)).toEqual({ kind: 'platform' })
+      }
+      expect(resolveHost(`a.b.${root}`, multiCfg)).toEqual({ kind: 'platform' })
+    }
+    expect(validateSlug('muasam')).not.toBeNull()
+    expect(validateSlug('status')).not.toBeNull()
+    expect(validateSlug('www')).not.toBeNull()
+  })
+
+  it('subdomain trên cả 3 root cùng mở 1 slug cửa hàng', () => {
+    expect(resolveHost('tiem-xe.vhphuoc.shop', legacyCfg)).toEqual({ kind: 'subdomain', slug: 'tiem-xe', root: 'vhphuoc.shop' })
+    expect(resolveHost('tiem-xe.vhphuoc.io.vn', multiCfg)).toEqual({ kind: 'subdomain', slug: 'tiem-xe', root: 'vhphuoc.io.vn' })
+    expect(resolveHost('tiem-xe.locninhcity.io.vn', multiCfg)).toEqual({ kind: 'subdomain', slug: 'tiem-xe', root: 'locninhcity.io.vn' })
+    expect(resolveHost('tiem-xe.locninhcity.ap.vn', multiCfg)).toEqual({ kind: 'subdomain', slug: 'tiem-xe', root: 'locninhcity.ap.vn' })
+  })
+
+  it('custom domain cũ vẫn hoạt động', () => {
+    expect(resolveHost('www.shopabc.vn', legacyCfg)).toEqual({ kind: 'custom', domain: 'shopabc.vn' })
+    expect(resolveHost('shopabc.vn', multiCfg)).toEqual({ kind: 'custom', domain: 'shopabc.vn' })
+    expect(resolveHost('www.shopabc.vn', multiCfg)).toEqual({ kind: 'custom', domain: 'shopabc.vn' })
+  })
+
+  it('subdomainUrl, canonicalStoreUrl và isManagedRootDomain', () => {
+    const roots = multiCfg.rootDomains
+    expect(subdomainUrl('tiem-xe', 'vhphuoc.io.vn')).toBe('https://tiem-xe.vhphuoc.io.vn')
+    expect(subdomainUrl('tiem-xe', 'locninhcity.io.vn')).toBe('https://tiem-xe.locninhcity.io.vn')
+    expect(subdomainUrl('tiem-xe', 'locninhcity.ap.vn')).toBe('https://tiem-xe.locninhcity.ap.vn')
+    expect(allSubdomainUrls('tiem-xe', roots).map((x) => x.label)).toEqual([
+      'tiem-xe.vhphuoc.io.vn',
+      'tiem-xe.locninhcity.io.vn',
+      'tiem-xe.locninhcity.ap.vn',
+    ])
+    expect(preferredStoreRoot({ theme: {} }, roots)).toBe('vhphuoc.io.vn')
+    expect(preferredStoreRoot({ theme: { subdomainRoot: 'locninhcity.io.vn' } }, roots)).toBe('locninhcity.io.vn')
+    expect(preferredStoreRoot({ theme: { subdomainRoot: 'evil.com' } }, roots)).toBe('vhphuoc.io.vn')
+    expect(canonicalStoreUrl({ slug: 'tiem-xe', theme: { subdomainRoot: 'locninhcity.io.vn' } }, '', roots)).toBe('https://tiem-xe.locninhcity.io.vn')
+    expect(canonicalStoreUrl({ slug: 'tiem-xe', customDomain: 'shopabc.vn', domainStatus: 'done' }, '/san-pham', roots)).toBe('https://shopabc.vn/san-pham')
+    expect(canonicalStoreUrl({ slug: 'tiem-xe', customDomain: 'shopabc.vn', domainStatus: 'pending' }, '', roots)).toBe('https://tiem-xe.vhphuoc.io.vn')
+    expect(isManagedRootDomain('tiem-xe.locninhcity.io.vn', roots)).toBe(true)
+    expect(isManagedRootDomain('locninhcity.ap.vn', roots)).toBe(true)
+    expect(isManagedRootDomain('shopabc.vn', roots)).toBe(false)
+  })
 })
 
 describe('zalo', () => {
@@ -211,5 +274,124 @@ describe('danh mục shop', () => {
     expect(categoryNameError('D', tpl)).toBe('')
     expect(matchCategory(' GIA VỊ ', ['Gia vị', 'Bánh'])).toBe('Gia vị')
     expect(matchCategory(' Mới ', ['Gia vị'])).toBe('Mới')
+  })
+})
+
+describe('sao lưu dữ liệu cửa hàng', () => {
+  const store = {
+    id: 's1',
+    ownerUid: 'u1',
+    ownerEmail: 'a@b.c',
+    name: 'Tiệm Xe Minh Phát',
+    slug: 'tiem-xe',
+    template: 'xe-may' as const,
+    phone: '0912345678',
+    zalo: '0912345678',
+    address: 'Lộc Ninh, Bình Phước',
+    description: 'Chuyên xe máy',
+    openHours: '8:00-20:00',
+    shippingFee: 30000,
+    freeShipFrom: 500000,
+    theme: { primary: '#f97316', accent: '#ef4444', logo: '', banner: '', heroTitle: '', heroSubtitle: '' },
+    bank: { bin: '970436', accountNo: '0123456789', accountName: 'NGUYEN VAN A' },
+    customDomain: '',
+    domainStatus: 'none' as const,
+    active: true,
+    status: 'open' as const,
+    closedReason: '',
+    closedBy: '',
+    mapLocation: '',
+  }
+  const products = [
+    {
+      id: 'p1',
+      name: 'Nhớt tổng hợp, loại "cao cấp"',
+      price: 180000,
+      oldPrice: 200000,
+      stock: 12,
+      category: 'Phụ tùng',
+      description: 'Dùng cho xe ga',
+      images: [],
+      thumb: '',
+      uploadCount: 0,
+      specs: {},
+      sizes: ['1L'],
+      active: true,
+    },
+  ]
+  const orders = [
+    {
+      id: 'ORD12345',
+      items: [{ productId: 'p1', name: 'Nhớt tổng hợp', price: 180000, qty: 2, size: '1L', note: '' }],
+      customer: { name: 'Trần B', phone: '0988000111', address: 'Lộc Ninh', note: '' },
+      mode: 'Giao tận nơi',
+      booking: '',
+      payment: 'cod' as const,
+      subtotal: 360000,
+      shipping: 30000,
+      discount: 0,
+      couponCode: '',
+      total: 390000,
+      status: 'new' as const,
+      stockApplied: false,
+      createdAt: 1700000000000,
+    },
+  ]
+
+  it('xuất JSON đầy đủ và parse lại được', () => {
+    const raw = buildStoreBackupJson(store, products, orders)
+    const parsed = JSON.parse(raw)
+    expect(parsed.app).toBe('vhp-shop')
+    expect(parsed.store.slug).toBe('tiem-xe')
+    expect(parsed.products).toHaveLength(1)
+    expect(parsed.orders).toHaveLength(1)
+  })
+
+  it('xuất CSV sản phẩm có BOM UTF-8 và escape dấu phẩy/ngoặc kép', () => {
+    const csv = buildProductsCsv(products)
+    expect(csv.startsWith('\uFEFF')).toBe(true)
+    expect(csv).toContain('"Nhớt tổng hợp, loại ""cao cấp"""')
+    expect(csv).toContain('180000')
+  })
+
+  it('xuất CSV đơn hàng có đầy đủ thông tin khách, tổng tiền và chặn công thức Excel', () => {
+    const csv = buildOrdersCsv(orders)
+    expect(csv.startsWith('\uFEFF')).toBe(true)
+    expect(csv).toContain('ORD12345')
+    expect(csv).toContain('Trần B')
+    expect(csv).toContain('390000')
+    const injected = buildOrdersCsv([{ ...orders[0], customer: { ...orders[0].customer, name: '=HYPERLINK("http://x")', note: '+SUM(A1:A2)' } }])
+    expect(injected).toContain("'=HYPERLINK(")
+    expect(injected).toContain("'+SUM(A1:A2)")
+  })
+})
+
+describe('DNS & ảnh & giá mặc định', () => {
+  it('chấp nhận cả cname.vercel-dns.com và cname.vercel-dns-0.com', () => {
+    expect(isValidCnameTarget('cname.vercel-dns-0.com.')).toBe(true)
+    expect(isValidCnameTarget('cname.vercel-dns.com')).toBe(true)
+    expect(isValidCnameTarget('other.example.com')).toBe(false)
+  })
+
+  it('nhận diện ảnh HEIC/HEIF từ iPhone', () => {
+    expect(isHeicFile({ name: 'IMG_1234.HEIC', type: '' })).toBe(true)
+    expect(isHeicFile({ name: 'photo.heif', type: 'image/heif' })).toBe(true)
+    expect(isHeicFile({ name: 'photo.jpg', type: 'image/jpeg' })).toBe(false)
+  })
+
+  it('giá mặc định 20k/tháng và 200k/năm, ưu tiên cấu hình admin nếu có', () => {
+    expect(displayVipPrices(null)).toEqual({ month: 20000, year: 200000, fromAdmin: false })
+    expect(
+      displayVipPrices({
+        bank: { bin: '970436', accountNo: '12345', accountName: 'ADMIN' },
+        prices: { m1: 30000, m3: 80000, m6: 150000, m12: 280000 },
+      }),
+    ).toEqual({ month: 30000, year: 280000, fromAdmin: true })
+    expect(
+      displayVipPrices({
+        bank: { bin: '970436', accountNo: '12345', accountName: 'ADMIN' },
+        prices: { m1: 0, m12: 200000 },
+      }),
+    ).toEqual({ month: 0, year: 200000, fromAdmin: true })
   })
 })

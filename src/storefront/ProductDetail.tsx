@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Alert, Stars } from '../components/ui'
 import { formatVND } from '../lib/money'
 import type { Review } from '../lib/types'
+import { zaloLink } from '../lib/zalo'
 import { Price, ProductGrid } from './ProductBits'
 import { ratingFor, useStore } from './StoreContext'
 
@@ -84,7 +85,7 @@ function Reviews({ productId }: { productId: string }) {
 
 export default function ProductDetail() {
   const { productId = '' } = useParams()
-  const { products, template, link, addToCart, api, cart } = useStore()
+  const { store, products, template, link, addToCart, api, cart } = useStore()
   const nav = useNavigate()
   const p = products.find((x) => x.id === productId)
   const [media, setMedia] = useState<{ id: string; images: string[] }>({ id: '', images: [] })
@@ -135,8 +136,8 @@ export default function ProductDetail() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5">
-      <nav className="mb-3 text-sm text-smuted">
+    <div className="mx-auto max-w-6xl px-4 py-5 pb-24 md:pb-8">
+      <nav className="mb-3 text-sm text-smuted" aria-label="Đường dẫn">
         <Link to={link()} className="hover:text-sp">Trang chủ</Link> / <Link to={`${link('san-pham')}?cat=${encodeURIComponent(p.category)}`} className="hover:text-sp">{p.category}</Link>
       </nav>
       <div className="grid gap-6 md:grid-cols-2">
@@ -145,6 +146,22 @@ export default function ProductDetail() {
           <h1 className={`font-heading text-2xl leading-tight font-bold sm:text-3xl ${template.category === 'xe-may' ? 'uppercase' : ''}`}>{p.name}</h1>
           <div className="mt-2">
             <Price p={p} big />
+          </div>
+          <div className="mt-3 rounded-s border border-sborder bg-ssurf p-2.5 text-xs text-smuted">
+            <div className="flex flex-wrap gap-x-3 gap-y-1">
+              <span>
+                🚚{' '}
+                {store.freeShipFrom > 0
+                  ? `Miễn phí ship từ ${formatVND(store.freeShipFrom)}`
+                  : store.shippingFee > 0
+                    ? `Phí giao: ${formatVND(store.shippingFee)}`
+                    : 'Giao hàng linh hoạt'}
+              </span>
+              <span>
+                💳 COD{store.bank.bin && store.bank.accountNo ? ' · VietQR' : ''}
+                {store.zalo ? ' · Zalo' : ''}
+              </span>
+            </div>
           </div>
           {(template.category === 'xe-may' || template.category === 'dien-tu') && specs.length > 0 && (
             <div className="mt-4 grid grid-cols-3 gap-2">
@@ -211,6 +228,21 @@ export default function ProductDetail() {
           <ProductGrid products={[...related, ...fill]} />
         </section>
       )}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-sborder bg-ssurf/95 px-3 py-2.5 shadow-lg backdrop-blur md:hidden" data-testid="mobile-buy-bar">
+        <div className="mx-auto flex max-w-6xl items-center gap-2">
+          {store.zalo && (
+            <a href={zaloLink(store.zalo)} target="_blank" rel="noreferrer" className="flex h-11 shrink-0 items-center justify-center rounded-s border border-sborder px-3 text-xs font-bold text-stext" aria-label="Hỏi qua Zalo">
+              💬 Zalo
+            </a>
+          )}
+          <button type="button" className="s-btn-outline min-h-11 flex-1 px-3 py-2 text-sm" disabled={p.stock <= 0} onClick={() => add(false)}>
+            {template.addLabel}
+          </button>
+          <button type="button" className="s-btn min-h-11 flex-1 px-3 py-2 text-sm" disabled={p.stock <= 0} onClick={() => add(true)}>
+            Mua ngay
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

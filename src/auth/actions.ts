@@ -8,6 +8,7 @@ import {
   signOut,
   updateProfile,
 } from 'firebase/auth'
+import { PRIMARY_APP_HOST } from '../lib/env'
 import { getFirebaseAuth } from '../lib/firebase'
 
 export async function registerEmail(name: string, email: string, password: string) {
@@ -57,7 +58,7 @@ export function authErrorMessage(e: unknown): string {
     'auth/popup-closed-by-user': 'Bạn đã đóng cửa sổ đăng nhập Google.',
     'auth/cancelled-popup-request': 'Đã huỷ đăng nhập Google.',
     'auth/network-request-failed': 'Lỗi mạng, vui lòng thử lại.',
-    'auth/unauthorized-domain': 'Tên miền này chưa được thêm vào Authorized domains của Firebase.',
+    'auth/unauthorized-domain': `Tên miền "${typeof window !== 'undefined' ? window.location.hostname : ''}" chưa được cấp phép đăng nhập trong Firebase Console (Authorized domains). Hãy đăng nhập tại https://${PRIMARY_APP_HOST} hoặc báo quản trị viên thêm tên miền này.`,
     'auth/operation-not-allowed': 'Phương thức đăng nhập này chưa được bật trong Firebase.',
   }
   return map[code] || (e instanceof Error ? e.message : 'Đã có lỗi xảy ra.')

@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { RequireAuth } from './components/RequireAuth'
 import { Spinner } from './components/ui'
-import { APP_HOSTS, ROOT_DOMAIN } from './lib/env'
+import { APP_HOSTS, ROOT_DOMAINS } from './lib/env'
 import { resolveHost } from './lib/host'
 import Landing from './pages/platform/Landing'
 import { LoginPage, RegisterPage, ForgotPasswordPage } from './pages/platform/AuthPages'
@@ -16,7 +16,7 @@ const StoreDashboard = lazy(() => import('./pages/dashboard/StoreDashboard'))
 const PlatformAdmin = lazy(() => import('./pages/admin/PlatformAdmin'))
 const UpgradeVip = lazy(() => import('./pages/platform/UpgradeVip'))
 
-const hostMode = resolveHost(window.location.hostname, { rootDomain: ROOT_DOMAIN, appHosts: APP_HOSTS })
+const hostMode = resolveHost(window.location.hostname, { rootDomains: ROOT_DOMAINS, appHosts: APP_HOSTS })
 
 function PlatformRoutes() {
   return (
