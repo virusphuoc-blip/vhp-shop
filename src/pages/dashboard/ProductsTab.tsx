@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Alert, Modal } from '../../components/ui'
 import { deleteProduct, getProductMedia, saveCategories, saveProduct, type ProductInput } from '../../lib/db'
 import { categoryNameError, matchCategory, MAX_CATEGORY_LEN, storeCategories } from '../../lib/categories'
+import { buildProductsCsv, downloadTextFile } from '../../lib/backup'
 import { compressImage, dataUrlKB, IMAGE_LIMITS, isImageUrl, MAX_UPLOADS_PER_PRODUCT } from '../../lib/image'
 import { formatVND } from '../../lib/money'
 import type { Product } from '../../lib/types'
@@ -60,6 +61,7 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [imgBusy, setImgBusy] = useState(false)
+  const [imgProgress, setImgProgress] = useState('')
   const [customCat, setCustomCat] = useState(!cats.includes(initial.category) && initial.category !== '')
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }))
 
@@ -68,18 +70,20 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
     setErr('')
     const room = MAX_UPLOADS_PER_PRODUCT - d.uploads.length
     if (room <= 0) return setErr(`Tối đa ${MAX_UPLOADS_PER_PRODUCT} ảnh tải lên cho mỗi sản phẩm.`)
+    const picked = Array.from(files).slice(0, room)
     setImgBusy(true)
     try {
       const out: string[] = []
-      for (const f of Array.from(files).slice(0, room)) {
-        if (f.size > 8 * 1024 * 1024) throw new Error(`Ảnh "${f.name}" quá lớn (tối đa 8 MB trước khi nén).`)
-        out.push(await compressImage(f, IMAGE_LIMITS.product))
+      for (let i = 0; i < picked.length; i++) {
+        setImgProgress(`Đang nén ảnh ${i + 1}/${picked.length}...`)
+        out.push(await compressImage(picked[i], IMAGE_LIMITS.product))
       }
       setD((x) => ({ ...x, uploads: [...x.uploads, ...out] }))
     } catch (e) {
       setErr((e as Error).message)
     } finally {
       setImgBusy(false)
+      setImgProgress('')
     }
   }
 
@@ -209,19 +213,20 @@ function Editor({ initial, onClose }: { initial: Draft; onClose: () => void }) {
         <div className="text-sm font-semibold">Ảnh sản phẩm</div>
         <label className="label mt-2 text-xs" htmlFor="p-urls">Cách 1 – Dán link ảnh (mỗi dòng 1 link, tối đa 8)</label>
         <textarea id="p-urls" className="field font-mono text-xs" rows={2} value={d.urls} onChange={(e) => set('urls', e.target.value)} placeholder="https://..." />
-        <div className="label mt-3 text-xs">Cách 2 – Tải ảnh từ máy (tối đa {MAX_UPLOADS_PER_PRODUCT} ảnh, tự nén còn ≤ {IMAGE_LIMITS.product.maxKB} KB/ảnh)</div>
+        <div className="label mt-3 text-xs">Cách 2 – Tải ảnh từ máy (hỗ trợ ảnh điện thoại đến 25 MB, tự nén WebP/JPEG còn ≤ {IMAGE_LIMITS.product.maxKB} KB/ảnh, tối đa {MAX_UPLOADS_PER_PRODUCT} ảnh)</div>
+        {imgProgress && <p className="mb-2 text-xs font-semibold text-indigo-700" aria-live="polite">{imgProgress}</p>}
         <div className="flex flex-wrap gap-2">
           {d.uploads.map((u, i) => (
             <div key={i} className="relative h-20 w-20">
               <img src={u} alt="" className="h-full w-full rounded object-cover" />
               <button type="button" onClick={() => set('uploads', d.uploads.filter((_, k) => k !== i))} className="absolute -top-1.5 -right-1.5 h-6 w-6 rounded-full bg-rose-600 text-sm text-white" aria-label="Xoá ảnh">×</button>
-              <span className="absolute bottom-0 left-0 rounded-tr bg-black/60 px-1 text-[10px] text-white">{dataUrlKB(u)} KB</span>
+              <span className="absolute bottom-0 left-0 rounded-tr bg-black/60 px-1 text-[10px] text-white" data-testid="upload-size">{dataUrlKB(u)} KB</span>
             </div>
           ))}
           {d.uploads.length < MAX_UPLOADS_PER_PRODUCT && (
-            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded border-2 border-dashed border-slate-300 text-xs text-slate-500 hover:border-indigo-400">
+            <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded border-2 border-dashed border-slate-300 text-center text-xs text-slate-500 hover:border-indigo-400">
               {imgBusy ? 'Đang nén...' : <><span className="text-2xl">+</span>Thêm ảnh</>}
-              <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} aria-label="Tải ảnh sản phẩm" />
+              <input type="file" accept="image/*,.heic,.heif" multiple className="sr-only" onChange={(e) => { onFiles(e.target.files); e.target.value = '' }} aria-label="Tải ảnh sản phẩm" />
             </label>
           )}
         </div>
@@ -276,8 +281,16 @@ export default function ProductsTab() {
   const list = products.filter((p) => p.name.toLowerCase().includes(q.toLowerCase()))
   return (
     <div>
-      <div className="flex gap-2">
-        <input type="search" className="field" placeholder="Tìm sản phẩm..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Tìm sản phẩm" />
+      <div className="flex flex-wrap gap-2">
+        <input type="search" className="field min-w-44 flex-1" placeholder="Tìm sản phẩm..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Tìm sản phẩm" />
+        <button
+          type="button"
+          className="btn-ghost shrink-0"
+          disabled={products.length === 0}
+          onClick={() => downloadTextFile(`${store.slug}-san-pham-${new Date().toISOString().slice(0, 10)}.csv`, buildProductsCsv(products), 'text/csv;charset=utf-8')}
+        >
+          ⬇ CSV
+        </button>
         <button type="button" className="btn-primary shrink-0" onClick={() => open(null)}>+ Thêm</button>
       </div>
       <p className="mt-2 text-xs text-slate-500" data-testid="product-quota">

@@ -5,7 +5,7 @@ import { PlatformShell } from '../../components/PlatformShell'
 import { UpgradeVipLink } from '../../components/PlanBits'
 import { Alert, Spinner } from '../../components/ui'
 import { listMyStores } from '../../lib/db'
-import { pathStoreLabel } from '../../lib/urls'
+import { preferredStoreRoot, subdomainLabel } from '../../lib/urls'
 import type { Store } from '../../lib/types'
 import { getTemplate } from '../../templates'
 
@@ -34,7 +34,9 @@ export default function MyStores() {
               <span className="text-3xl">{getTemplate(s.template).icon}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate font-bold">{s.name}</div>
-                <div className="truncate text-sm text-slate-500">{pathStoreLabel(s.slug)}</div>
+                <div className="truncate text-sm text-slate-500">
+                  {s.customDomain && s.domainStatus === 'done' ? s.customDomain : subdomainLabel(s.slug, preferredStoreRoot(s))}
+                </div>
                 {s.status === 'closed' && <span className="mr-2 text-xs font-semibold text-amber-600">Đang tạm đóng</span>}
                 {!s.active && <span className="text-xs font-semibold text-rose-600">Đang bị tạm khoá</span>}
               </div>

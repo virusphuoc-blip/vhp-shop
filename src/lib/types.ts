@@ -44,6 +44,8 @@ export interface StoreTheme {
   heroSubtitle: string
   /** Mẫu cụ thể trong ngành hàng (lưu trong theme vì `template` chỉ nhận id ngành hàng). */
   variant?: TemplateId
+  /** Đuôi subdomain ưu tiên hiển thị & canonical (vd: vhphuoc.io.vn, locninhcity.io.vn, locninhcity.ap.vn). */
+  subdomainRoot?: string
 }
 
 export interface BankInfo {

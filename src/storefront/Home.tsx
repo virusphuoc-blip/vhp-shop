@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { formatVND } from '../lib/money'
+import { zaloLink } from '../lib/zalo'
 import { ProductGrid } from './ProductBits'
 import { useStore } from './StoreContext'
 import { visibleCategories } from '../lib/categories'
@@ -239,6 +241,75 @@ function SectionTitle({ children }: { children: string }) {
   )
 }
 
+function TrustStrip() {
+  const { store } = useStore()
+  const hasBank = Boolean(store.bank.bin && store.bank.accountNo)
+  const payText = ['COD', hasBank ? 'VietQR' : '', store.zalo ? 'Zalo' : ''].filter(Boolean).join(' · ')
+  const shipText =
+    store.freeShipFrom > 0
+      ? `Miễn phí ship từ ${formatVND(store.freeShipFrom)}`
+      : store.shippingFee > 0
+        ? `Phí giao ${formatVND(store.shippingFee)}`
+        : 'Giao hàng nhanh chóng'
+  const items = [
+    { icon: '🚚', title: shipText, sub: 'Đóng gói cẩn thận' },
+    { icon: '💳', title: `Thanh toán ${payText}`, sub: 'Linh hoạt, an toàn' },
+    { icon: '💬', title: store.phone ? `Hotline ${store.phone}` : 'Hỗ trợ tận tâm', sub: store.openHours || 'Phản hồi nhanh' },
+  ]
+  return (
+    <div className="grid gap-2.5 sm:grid-cols-3" data-testid="trust-strip">
+      {items.map((it) => (
+        <div key={it.title} className="flex items-center gap-3 rounded-s border border-sborder bg-ssurf px-3.5 py-2.5">
+          <span className="text-2xl">{it.icon}</span>
+          <div className="min-w-0">
+            <div className="truncate text-sm font-bold text-stext">{it.title}</div>
+            <div className="truncate text-xs text-smuted">{it.sub}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function StoreAboutSection() {
+  const { store, template, link } = useStore()
+  const intro =
+    store.description ||
+    `${store.name} chuyên cung cấp các ${template.productWord} chất lượng, giá niêm yết rõ ràng và hỗ trợ tư vấn tận tình qua điện thoại hoặc Zalo.`
+  return (
+    <section className="rounded-s border border-sborder bg-ssurf p-5 sm:p-6" data-testid="store-about">
+      <div className="grid gap-5 md:grid-cols-3 md:items-center">
+        <div className="md:col-span-2">
+          <p className="text-xs font-bold tracking-wider text-sp uppercase">Giới thiệu cửa hàng</p>
+          <h2 className="font-heading mt-1 text-2xl font-bold text-stext">{store.name}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-smuted">{intro}</p>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-smuted">
+            {store.address && <span>📍 {store.address}</span>}
+            {store.openHours && <span>🕒 {store.openHours}</span>}
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 md:flex-col">
+          {store.zalo && (
+            <a href={zaloLink(store.zalo)} target="_blank" rel="noreferrer" className="s-btn flex-1">
+              💬 Nhắn Zalo tư vấn
+            </a>
+          )}
+          {store.phone && (
+            <a href={`tel:${store.phone}`} className="s-btn-outline flex-1">
+              📞 Gọi {store.phone}
+            </a>
+          )}
+          {!store.zalo && !store.phone && (
+            <Link to={link('san-pham')} className="s-btn flex-1">
+              Xem tất cả {template.productWord}
+            </Link>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Home() {
   const { store, template, products, link } = useStore()
   const grouped = template.category === 'cafe' || template.category === 'do-an'
@@ -247,8 +318,21 @@ export default function Home() {
     <>
       <Hero />
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-6">
+        <TrustStrip />
         <Categories />
-        {grouped ? (
+        {products.length === 0 ? (
+          <section className="rounded-s border border-sborder bg-ssurf px-4 py-12 text-center">
+            <div className="text-5xl">{template.icon}</div>
+            <h2 className="font-heading mt-3 text-xl font-bold">Cửa hàng đang cập nhật {template.productWord}</h2>
+            <p className="mx-auto mt-1 max-w-md text-sm text-smuted">
+              Vui lòng liên hệ trực tiếp với {store.name} qua điện thoại hoặc Zalo để được tư vấn và báo giá nhanh nhất.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {store.phone && <a href={`tel:${store.phone}`} className="s-btn">📞 Gọi {store.phone}</a>}
+              {store.zalo && <a href={zaloLink(store.zalo)} target="_blank" rel="noreferrer" className="s-btn-outline">💬 Chat Zalo</a>}
+            </div>
+          </section>
+        ) : grouped ? (
           cats.map((c) => (
             <section key={c} id={`cat-${c}`}>
               <SectionTitle>{c || 'Khác'}</SectionTitle>
@@ -266,6 +350,7 @@ export default function Home() {
             )}
           </section>
         )}
+        <StoreAboutSection />
       </div>
     </>
   )

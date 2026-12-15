@@ -3,6 +3,25 @@ import type { PaymentConfig, Plan, PlanLimits, PlansConfig, PlatformSettings, Us
 
 export const PLAN_LABEL: Record<Plan, string> = { free: 'Thường', vip: 'VIP' }
 
+/** Giá tham khảo mặc định cho gói VIP/Chuyên nghiệp khi quản trị chưa cấu hình giá riêng trong /quan-tri. */
+export const DEFAULT_VIP_PRICES = {
+  m1: 20000,
+  m12: 200000,
+} as const
+
+export function displayVipPrices(cfg: PaymentConfig | null): { month: number; year: number; fromAdmin: boolean } {
+  const m1 = cfg?.prices?.m1
+  const m12 = cfg?.prices?.m12
+  if ((m1 && m1 > 0) || (m12 && m12 > 0)) {
+    return {
+      month: m1 && m1 > 0 ? m1 : DEFAULT_VIP_PRICES.m1,
+      year: m12 && m12 > 0 ? m12 : DEFAULT_VIP_PRICES.m12,
+      fromAdmin: true,
+    }
+  }
+  return { month: DEFAULT_VIP_PRICES.m1, year: DEFAULT_VIP_PRICES.m12, fromAdmin: false }
+}
+
 export function effectivePlan(acc: UserAccount | null, now = Date.now()): Plan {
   return acc?.plan === 'vip' && (acc.vipExpiresAt || 0) > now ? 'vip' : 'free'
 }

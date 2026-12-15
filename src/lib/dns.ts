@@ -8,6 +8,8 @@ export interface DnsRecord {
   value: string
 }
 
+const VALID_VERCEL_CNAMES = new Set(['cname.vercel-dns.com', 'cname.vercel-dns-0.com'])
+
 /** DNS records the store owner must add at their domain registrar. */
 export function requiredRecords(domain: string): DnsRecord[] {
   if (isApexDomain(domain)) {
@@ -35,7 +37,14 @@ async function doh(name: string, type: 'A' | 'CNAME'): Promise<string[]> {
 
 export interface DomainCheck {
   status: DomainStatus
+  dnsOk: boolean
+  sslOk: boolean
   detail: string
+}
+
+export function isValidCnameTarget(answer: string): boolean {
+  const clean = answer.toLowerCase().replace(/\.$/, '')
+  return clean === CNAME_TARGET.toLowerCase() || VALID_VERCEL_CNAMES.has(clean) || /^cname\.vercel-dns(?:-\d+)?\.com$/.test(clean)
 }
 
 /**
@@ -46,22 +55,32 @@ export interface DomainCheck {
 export async function checkDomain(domain: string): Promise<DomainCheck> {
   const apex = isApexDomain(domain)
   const answers = apex ? await doh(domain, 'A') : await doh(domain, 'CNAME')
-  const target = apex ? APEX_IP : CNAME_TARGET.toLowerCase()
-  const pointed = answers.includes(target) || (!apex && (await doh(domain, 'A')).includes(APEX_IP))
+  const pointed = apex
+    ? answers.includes(APEX_IP)
+    : answers.some(isValidCnameTarget) || (await doh(domain, 'A')).includes(APEX_IP)
   if (!pointed) {
     return {
       status: 'none',
+      dnsOk: false,
+      sslOk: false,
       detail: answers.length
-        ? `Đang trỏ tới ${answers.join(', ')} – chưa đúng bản ghi yêu cầu.`
-        : 'Chưa tìm thấy bản ghi DNS. DNS có thể mất vài phút đến vài giờ để cập nhật.',
+        ? `Đang trỏ tới ${answers.join(', ')} – chưa đúng bản ghi yêu cầu (${apex ? `A → ${APEX_IP}` : `CNAME → ${CNAME_TARGET}`}).`
+        : 'Chưa tìm thấy bản ghi DNS. DNS có thể mất 5 phút đến vài giờ để cập nhật.',
     }
   }
   try {
     const res = await fetch(`https://${domain}/version.json`, { cache: 'no-store' })
     const json = (await res.json()) as { app?: string }
-    if (json.app === 'vhp-shop') return { status: 'done', detail: 'Tên miền đã hoạt động với HTTPS.' }
+    if (json.app === 'vhp-shop') {
+      return { status: 'done', dnsOk: true, sslOk: true, detail: 'DNS chính xác và chứng chỉ SSL (HTTPS) đang hoạt động.' }
+    }
   } catch {
-    /* not attached yet */
+    /* not attached yet or SSL provisioning */
   }
-  return { status: 'pending', detail: 'DNS đã trỏ đúng. Đang chờ quản trị viên gắn tên miền trên hosting và cấp SSL.' }
+  return {
+    status: 'pending',
+    dnsOk: true,
+    sslOk: false,
+    detail: 'DNS đã trỏ đúng về Vercel. Đang chờ quản trị viên gắn tên miền vào project VHP Shop và cấp SSL tự động.',
+  }
 }

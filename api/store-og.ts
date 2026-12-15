@@ -10,6 +10,9 @@ export interface OgStore {
   address: string
   template: string
   variant: string
+  subdomainRoot: string
+  customDomain: string
+  domainStatus: string
   logo: string
   banner: string
   closed: boolean
@@ -70,6 +73,9 @@ export function toOgStore(slug: string, d: Record<string, unknown>): OgStore {
     address: s(d.address),
     template: s(d.template),
     variant: s(theme.variant),
+    subdomainRoot: s(theme.subdomainRoot),
+    customDomain: s(d.customDomain),
+    domainStatus: s(d.domainStatus),
     logo: s(theme.logo),
     banner: s(theme.banner),
     closed: d.status === 'closed',
@@ -211,10 +217,16 @@ export async function GET(request: Request): Promise<Response> {
         : img
           ? `${origin}/api/store-og?slug=${slug}&img=1&v=${encodeURIComponent(img.slice(-16))}`
           : `${origin}/og/${categoryId(st) || 'default'}.png`
+      const roots = (env.VITE_ROOT_DOMAINS || env.VITE_ROOT_DOMAIN || 'vhphuoc.io.vn,locninhcity.io.vn,locninhcity.ap.vn')
+        .split(',')
+        .map((x) => x.trim().toLowerCase())
+        .filter(Boolean)
+      const prefRoot = st.subdomainRoot && roots.includes(st.subdomainRoot.toLowerCase()) ? st.subdomainRoot.toLowerCase() : roots[0] || 'vhphuoc.io.vn'
+      const canonical = st.customDomain && st.domainStatus === 'done' ? `https://${st.customDomain}` : `https://${slug}.${prefRoot}`
       html = injectOg(html, {
         title: st.closed ? `${st.name} (tạm đóng)` : st.name,
         description: ogDescription(st, products.map((p) => s(p.name)).filter(Boolean)),
-        url: `${origin}/s/${slug}`,
+        url: canonical,
         image,
       })
     }
