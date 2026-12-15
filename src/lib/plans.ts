@@ -10,12 +10,12 @@ export const DEFAULT_VIP_PRICES = {
 } as const
 
 export function displayVipPrices(cfg: PaymentConfig | null): { month: number; year: number; fromAdmin: boolean } {
-  const m1 = cfg?.prices?.m1
-  const m12 = cfg?.prices?.m12
-  if ((m1 && m1 > 0) || (m12 && m12 > 0)) {
+  const m1 = cfg?.prices?.m1 || 0
+  const m12 = cfg?.prices?.m12 || 0
+  if (m1 > 0 || m12 > 0) {
     return {
-      month: m1 && m1 > 0 ? m1 : DEFAULT_VIP_PRICES.m1,
-      year: m12 && m12 > 0 ? m12 : DEFAULT_VIP_PRICES.m12,
+      month: m1 > 0 ? m1 : 0,
+      year: m12 > 0 ? m12 : 0,
       fromAdmin: true,
     }
   }

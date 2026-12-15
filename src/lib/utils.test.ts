@@ -387,5 +387,11 @@ describe('DNS & ảnh & giá mặc định', () => {
         prices: { m1: 30000, m3: 80000, m6: 150000, m12: 280000 },
       }),
     ).toEqual({ month: 30000, year: 280000, fromAdmin: true })
+    expect(
+      displayVipPrices({
+        bank: { bin: '970436', accountNo: '12345', accountName: 'ADMIN' },
+        prices: { m1: 0, m12: 200000 },
+      }),
+    ).toEqual({ month: 0, year: 200000, fromAdmin: true })
   })
 })

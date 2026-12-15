@@ -49,8 +49,11 @@ function templateText(n: number | undefined, fallback: string) {
 
 export function PlanComparison({ plans, payment = null }: { plans: PlansConfig | null; payment?: PaymentConfig | null }) {
   const prices = displayVipPrices(payment)
+  const priceText = [prices.month > 0 ? `${formatVND(prices.month)}/tháng` : '', prices.year > 0 ? `${formatVND(prices.year)}/năm` : '']
+    .filter(Boolean)
+    .join(' hoặc ')
   const rows: [string, string, string][] = [
-    ['Chi phí', '0đ (dùng thử)', `${formatVND(prices.month)}/tháng hoặc ${formatVND(prices.year)}/năm`],
+    ['Chi phí', '0đ (dùng thử)', priceText],
     ['Subdomain miễn phí', 'Có (3 đuôi)', 'Có (3 đuôi) + Tên miền riêng'],
     ['Giao diện', templateText(plans?.free.maxTemplates, '1 giao diện theo ngành'), templateText(plans?.vip.maxTemplates, `Cả ${TEMPLATES.length} giao diện, đổi mọi lúc`)],
     ['Sản phẩm', plans ? formatLimit(plans.free.maxProducts, 'sản phẩm') : 'Không giới hạn', plans ? formatLimit(plans.vip.maxProducts, 'sản phẩm') : 'Không giới hạn'],

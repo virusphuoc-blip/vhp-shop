@@ -53,12 +53,14 @@ export default function Landing() {
   const [selectedCat, setSelectedCat] = useState<string>('all')
   const [search, setSearch] = useState('')
 
+  const headlinePrice = prices.month > 0 ? `${formatVND(prices.month)}/tháng` : `${formatVND(prices.year)}/năm`
+
   useEffect(() => {
     applySeo({
-      title: `VHP Shop – Tạo website bán hàng riêng chỉ ${formatVND(prices.month)}/tháng`,
+      title: `VHP Shop – Tạo website bán hàng riêng chỉ ${headlinePrice}`,
       description: `VHP Shop giúp bạn tự tạo website bán hàng riêng với ${TEMPLATES.length} mẫu giao diện cho ${CATEGORIES.length} ngành hàng, miễn phí subdomain, trang chủ dựng sẵn, đặt hàng COD / VietQR / Zalo và sao lưu dữ liệu liên tục.`,
     })
-  }, [prices.month])
+  }, [headlinePrice])
 
   const cta = user ? '/tao-cua-hang' : '/dang-ky'
 
@@ -85,8 +87,10 @@ export default function Landing() {
     <PlatformShell wide>
       {/* Dải thông báo quảng bá nổi bật ngay màn hình đầu */}
       <div className="bg-amber-400 px-4 py-2.5 text-center text-xs font-bold text-amber-950 sm:text-sm" data-testid="promo-banner">
-        🎉 Xây dựng trang web riêng chỉ <span className="underline">{formatVND(prices.month)}/tháng/website</span> hoặc{' '}
-        <span className="underline">{formatVND(prices.year)}/năm</span> · Miễn phí subdomain · Hệ thống sao lưu dữ liệu liên tục
+        🎉 Xây dựng trang web riêng chỉ{' '}
+        {prices.month > 0 && <span className="underline">{formatVND(prices.month)}/tháng/website</span>}
+        {prices.month > 0 && prices.year > 0 && ' hoặc '}
+        {prices.year > 0 && <span className="underline">{formatVND(prices.year)}/năm</span>} · Miễn phí subdomain · Hệ thống sao lưu dữ liệu liên tục
       </div>
 
       {/* Hero + Khối giá ngay màn hình đầu */}
@@ -100,8 +104,10 @@ export default function Landing() {
               Website bán hàng <span className="text-amber-300">của riêng bạn</span> — trang chủ dựng sẵn, bán ngay trong 2 phút
             </h1>
             <p className="mt-4 max-w-2xl text-base text-indigo-100 sm:text-lg">
-              Xây dựng trang web riêng chỉ <b className="text-white">{formatVND(prices.month)}/tháng</b> hoặc{' '}
-              <b className="text-white">{formatVND(prices.year)}/năm</b>. Miễn phí subdomain, hỗ trợ gắn tên miền riêng chuyên nghiệp,
+              Xây dựng trang web riêng chỉ{' '}
+              {prices.month > 0 && <b className="text-white">{formatVND(prices.month)}/tháng</b>}
+              {prices.month > 0 && prices.year > 0 && ' hoặc '}
+              {prices.year > 0 && <b className="text-white">{formatVND(prices.year)}/năm</b>}. Miễn phí subdomain, hỗ trợ gắn tên miền riêng chuyên nghiệp,
               đặt hàng COD / VietQR / Zalo và sao lưu dữ liệu liên tục.
             </p>
 
@@ -135,17 +141,21 @@ export default function Landing() {
                 <span className="text-xs font-bold tracking-wider text-indigo-600 uppercase">Bảng giá minh bạch</span>
                 <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">Tiết kiệm 2 tháng</span>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <div className="text-xs font-semibold text-slate-500">Gói tháng</div>
-                  <div className="mt-1 text-xl font-extrabold text-indigo-700 sm:text-2xl">{formatVND(prices.month)}</div>
-                  <div className="text-xs text-slate-500">/ tháng / website</div>
-                </div>
-                <div className="rounded-xl border-2 border-indigo-600 bg-indigo-50/70 p-3">
-                  <div className="text-xs font-semibold text-indigo-700">Gói năm (phổ biến)</div>
-                  <div className="mt-1 text-xl font-extrabold text-indigo-800 sm:text-2xl">{formatVND(prices.year)}</div>
-                  <div className="text-xs text-indigo-700">/ năm / website</div>
-                </div>
+              <div className={`mt-3 grid gap-3 ${prices.month > 0 && prices.year > 0 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {prices.month > 0 && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <div className="text-xs font-semibold text-slate-500">Gói tháng</div>
+                    <div className="mt-1 text-xl font-extrabold text-indigo-700 sm:text-2xl">{formatVND(prices.month)}</div>
+                    <div className="text-xs text-slate-500">/ tháng / website</div>
+                  </div>
+                )}
+                {prices.year > 0 && (
+                  <div className="rounded-xl border-2 border-indigo-600 bg-indigo-50/70 p-3">
+                    <div className="text-xs font-semibold text-indigo-700">Gói năm (phổ biến)</div>
+                    <div className="mt-1 text-xl font-extrabold text-indigo-800 sm:text-2xl">{formatVND(prices.year)}</div>
+                    <div className="text-xs text-indigo-700">/ năm / website</div>
+                  </div>
+                )}
               </div>
               <ul className="mt-4 space-y-1.5 text-xs text-slate-700 sm:text-sm">
                 <li>✓ Miễn phí subdomain (.vhphuoc.io.vn · .locninhcity.io.vn · .locninhcity.ap.vn)</li>
